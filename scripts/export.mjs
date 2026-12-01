@@ -180,8 +180,15 @@ function addReviewSheet(name, records, headers, keys, columnWidths) {
   }
   target.freezePanes.freezeRows(1);
 }
-addReviewSheet("建议补引", payload.suggestions ?? [], ["稿件与位置","论文原文","待支持分句","补引理由与依据","上下文已有支持","建议处理","候选来源与核验依据"],
-  ["location","original","claim","basis","context","action","evidence"], [60,200,390,285,330,330,300,420]);
+const suggestions = payload.suggestions ?? [];
+if (!Array.isArray(suggestions)) throw new Error("建议补引的输入必须是数组。");
+for (const [index, row] of suggestions.entries()) {
+  if (!/^P[12](?:$|[\s：:，、。（(])/u.test(row?.basis ?? "")) {
+    throw new Error(`建议补引第 ${index + 1} 条须复查分句，并以 P1 或 P2 开始补引理由；P3 不入表。`);
+  }
+}
+addReviewSheet("建议补引", suggestions, ["稿件位置","论文原文","补引理由","推荐文献","引用证据及建议"],
+  ["location","original","basis","recommendation","evidence"], [60,220,390,350,410,575]);
 addReviewSheet("格式排版与书写复核", payload.issues ?? [], ["稿件与位置","问题类别","原文或当前版面","判定依据","具体问题","建议修正","复验方式与状态"],
   ["location","category","observed","basis","problem","correction","verification"], [60,200,160,320,290,295,330,300]);
 if (journals.size) addReviewSheet("期刊评级库", ratingRows(journals),

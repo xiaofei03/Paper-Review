@@ -89,11 +89,9 @@
     {
       "location": "演示主稿 · 理论背景 · 第2段第1句",
       "original": "Prior studies find that headings improve delayed recall.",
-      "claim": "headings improve delayed recall",
-      "basis": "明确将一个可检验的发现归于既有研究。",
-      "context": "前文仅引述段落查找速度，未涉及延迟回忆。",
-      "action": "在该分句后补直接证据，或将其改为待检验的假设。",
-      "evidence": "需有延迟回忆任务及相应组间结果；示例未指定替代论文。"
+      "basis": "P1 明确将延迟回忆的结果归于既有研究；前文仅支持查找速度。",
+      "recommendation": "暂无合适文献",
+      "evidence": "演示材料仅有查找速度的证据，缺少延迟回忆任务的组间结果。待取得证据后在 delayed recall 后插引。待证原句：Prior studies find that headings improve delayed recall."
     }
   ],
   "issues": [
