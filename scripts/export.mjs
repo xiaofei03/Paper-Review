@@ -1,3 +1,4 @@
+import { citationCells, citationHeaders } from "./citation-display.mjs";
 import { journalIndex, reviewRow, ratingRows } from "./journal-audit.mjs";
 import { readFile, mkdtemp, link, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -27,9 +28,8 @@ const workbook = Workbook.create();
 const summary = workbook.worksheets.add("复核概览");
 const sheet = workbook.worksheets.add("引用复核");
 const referenceSheet = workbook.worksheets.add("参考文献格式复核");
-const values = [["序号", "引文位置", "论文原文", "引文主题概括", "规范性判断", "规范证据/修改建议"]];
+const values = [citationHeaders, ...rows.map((row, i) => citationCells(row, i + 1, journals))];
 const categories = ["引用规范", "需要修改", "人工复核"];
-const actions = /^(增加引用|删除引用|替换引用|更改表达|补证据)[。：:，\s]+\S/u;
 const widths = [60, 220, 445, 265, 118, 575];
 function linesNeeded(value, width) {
   // Reserve space for word wrapping and differences in Excel font metrics.
@@ -56,43 +56,6 @@ function heading(range) {
   range.format.font.color = "#FFFFFF";
   range.format.font.bold = true;
   range.format.rowHeight = 34;
-}
-for (const [i, row] of rows.entries()) {
-  const {location, original, topic, source, finding, supported, revision, locator} = row;
-  const judgment = row.judgment;
-  if (/^(References|参考文献)[｜|]/iu.test(location)) throw new Error("请将书目条目填入 references 数组。");
-  const fields = [location, original, topic, source, finding, supported, revision, locator];
-  if (!fields.every(v => typeof v === "string" && v.trim())
-      || !categories.includes(judgment)
-      || (judgment === "需要修改" && !actions.test(revision))
-      || (judgment === "人工复核" && !/^(获取原文|核对年限|核对身份|核对版本|核对诚信|补证据)[。：:，\s]+\S/u.test(revision))) {
-    throw new Error(`第 ${i + 1} 条的定位、四项证据或修改行动不完整`);
-  }
-  let detail = judgment === "引用规范"
-    ? ["文献说了什么｜" + finding, "是否支持原文｜支持。" + supported, "引用证据检索｜" + locator].join("\n")
-    : ["文献说了什么｜" + finding, "是否支持原文｜" + supported + "\n处理建议｜" + revision, "复核依据｜" + locator].join("\n");
-  if (judgment === "人工复核" && revision.startsWith("核对年限")) {
-    if (typeof row.replacement !== "string" || !row.replacement.trim()) {
-      throw new Error(`第 ${i + 1} 条须填写近五年文献替换结论及依据`);
-    }
-    detail = ["原引用是否规范｜" + supported + " " + locator,
-      "是否建议以近五年文献替换｜" + row.replacement.trim()].join("\n");
-  }
-  if (row.journalRating) {
-    const r = row.journalRating;
-    detail += "\n旧版 AJG 记录｜" + [r.edition,r.grade,r.evidence].filter(Boolean).join("｜");
-  }
-  if (row.audit) {
-    const a = row.audit;
-    detail += "\n文献｜" + [a.workId,a.version,a.use].join("｜")
-      + "\n真实性与匹配｜" + [a.authenticity,a.match,a.style,a.integrity,a.integrityEvidence,a.riskEvidence,a.riskUse].filter(Boolean).join("｜")
-      + "\n期刊｜" + (a.journalId || a.nonJournalReason)
-      + "\n时效性｜" + a.ageAdvice + (a.exemption ? "\nE 豁免｜"+a.exemption : "")
-      + "\n最终建议｜" + (judgment==="引用规范" ? "保留" : revision)
-      + "\n人工确认｜" + (a.confirmation || "未确认");
-    if (a.replacement) detail += "\n替代依据｜"+Object.values(a.replacement).filter(v=>typeof v==="string").join("｜");
-  }
-  values.push([i + 1, location, original, topic, row.judgment, source + "\n" + detail]);
 }
 const used = sheet.getRangeByIndexes(0, 0, values.length, widths.length);
 used.values = values;

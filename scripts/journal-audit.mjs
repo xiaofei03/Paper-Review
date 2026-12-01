@@ -66,7 +66,7 @@ export function reviewRow(row, journals) {
     for (const k of ['work','publication','locator','phrase','claim','conditions','method','screening']) required(a.replacement[k],k);
     if (a.replacement.fullTextVerified!==true) throw Error('替代文献缺少已核对的全文');
   }
-  if (row.revision?.startsWith('替换引用') && !a.replacement) throw Error('确定替换须提供证据，未找到时写补证据或收窄表述');
+  if ((row.evidence?.action ?? row.revision)?.startsWith('替换引用') && !a.replacement) throw Error('确定替换须提供证据，未找到时写补证据或收窄表述');
   const judgment=contentJudgment(a);
   if (row.judgment!==judgment) throw Error('引用判定与证据不一致，请核对人工记录：'+row.location);
   return row;

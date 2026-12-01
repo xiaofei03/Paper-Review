@@ -3,13 +3,8 @@
     {
       "location": "演示主稿 · 引言 · 第1段第1句",
       "original": "Lin (2025) reports that readers who used headings located passages more quickly.",
-      "topic": "虚构研究比较有无标题时的段落查找时间。",
       "source": "Lin (2025) · 虚构示例",
       "judgment": "引用规范",
-      "finding": "带标题组完成定位任务所需时间更短。",
-      "supported": "主体、任务与观测结果相符。",
-      "revision": "保留。",
-      "locator": "模拟证据第4页，表2，查找时间行。",
       "audit": {
         "workId": "Lin (2025) · 虚构示例",
         "version": "模拟期刊版",
@@ -21,18 +16,18 @@
         "use": "实证",
         "ageAdvice": "保留",
         "journalId": "A"
+      },
+      "core": "比较有无标题时读者查找篇章的用时，带标题组完成定位任务更快。",
+      "evidence": {
+        "support": "支持 located passages more quickly 这一查找速度判断。",
+        "locator": "模拟 PDF 第 4 页，Results 表 2，查找时间行 “time to locate the target passage”。"
       }
     },
     {
       "location": "演示主稿 · 讨论 · 第1段第2句",
       "original": "Headings improve long-term recall (Lin, 2025).",
-      "topic": "相同来源在讨论段被用于解释长期记忆。",
       "source": "Lin (2025) · 虚构示例",
       "judgment": "需要修改",
-      "finding": "该研究测量查找时间。",
-      "supported": "仅支持读者更快定位段落。",
-      "revision": "更改表达，将 long-term recall 改为 passage retrieval speed，并相应调整动词。",
-      "locator": "模拟证据第3页，结果变量定义；第4页表2。",
       "audit": {
         "workId": "Lin (2025) · 虚构示例",
         "version": "模拟期刊版",
@@ -44,18 +39,20 @@
         "use": "实证",
         "ageAdvice": "保留",
         "journalId": "A"
+      },
+      "core": "实验考察读者定位段落的速度，记录完成检索任务所需时间。",
+      "evidence": {
+        "issue": "long-term recall 将检索速度的结果延伸到了未测量的长期记忆。",
+        "locator": "模拟 PDF 第 3 页，Methods 定义 “time to locate the target passage”；第 4 页表 2 报告该任务用时。",
+        "action": "如本段讨论记忆，删除该引文并为长期记忆另找直接证据。若讨论原实验，收窄为段落查找速度。",
+        "wording": "Readers located passages more quickly when headings were present (Lin, 2025)."
       }
     },
     {
       "location": "演示补充材料 · 表1表注",
       "original": "The task follows Park (2024).",
-      "topic": "虚构研究给出段落定位任务的评分方法。",
       "source": "Park (2024) · 虚构示例",
       "judgment": "引用规范",
-      "finding": "原研究按正确定位的段落数计分。",
-      "supported": "表注归属的评分方法正确。",
-      "revision": "保留方法出处。",
-      "locator": "模拟证据第2页，评分规则。",
       "audit": {
         "workId": "Park (2024) · 虚构示例",
         "version": "模拟期刊版",
@@ -68,6 +65,11 @@
         "ageAdvice": "保留",
         "journalId": "B",
         "exemption": "确实采用该来源的原始评分方法"
+      },
+      "core": "提出段落定位任务的计分方法，以读者正确定位的段落个数作为得分。",
+      "evidence": {
+        "support": "支持表注将本研究采用的定位任务归于 Park。",
+        "locator": "模拟 PDF 第 2 页，Scoring 规定 “number of correctly located passages”。"
       }
     }
   ],
