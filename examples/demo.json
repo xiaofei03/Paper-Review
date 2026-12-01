@@ -97,12 +97,10 @@
   "issues": [
     {
       "location": "演示补充材料 · 表1表注",
-      "category": "术语与统计符号",
-      "observed": "方法节写 retrieval time (RT)，表注写 TR。",
-      "basis": "方法节首次定义及表头使用 RT。",
-      "problem": "表注中两个字母顺序颠倒。",
-      "correction": "将表注中的 TR 改为 RT。",
-      "verification": "重读方法节、表头与表注，核对三处缩写。待处理"
+      "category": "术语一致性",
+      "observed": "TR",
+      "basis": "P1 方法节首次定义 retrieval time (RT)，表 1 列头亦为 RT，同一变量在表注中写成 TR。",
+      "correction": "将表 1 表注中的 TR 改为 RT。"
     }
   ],
   "journals": [

@@ -153,7 +153,7 @@ for (let i = 1; i < referenceValues.length; i++) {
   referenceSheet.getRangeByIndexes(i, 2, 1, 1).format.fill = fills[referenceCategories.indexOf(cells[2])];
 }
 referenceSheet.freezePanes.freezeRows(1);
-const issueCategories = ["页面与段落","标题层级","表图与公式","编号与交叉引用","拼写语法与标点","术语与统计符号"];
+const issueCategories = ["英文语法","拼写与笔误","术语一致性","数字与统计符号","学术书写规范","图表及交叉引用","页面排版"];
 function addReviewSheet(name, records, headers, keys, columnWidths) {
   if (!Array.isArray(records)) throw new Error(name + " 的输入必须是数组。");
   const target = workbook.worksheets.add(name);
@@ -162,6 +162,9 @@ function addReviewSheet(name, records, headers, keys, columnWidths) {
     const cells = keys.map(key => record[key]);
     if (!cells.every(v => typeof v === "string" && v.trim())) throw new Error(name + " 第" + (i + 1) + "条字段不完整。");
     if (keys.includes("category") && !issueCategories.includes(record.category)) throw new Error("未知问题类别：" + record.category);
+    if (keys.includes("category") && !/^P[12][\s：:，、。（(]+\S/u.test(record.basis.trim())) {
+      throw new Error(name + " 第" + (i + 1) + "条须在判定依据开头注明 P1 或 P2，并给出依据。");
+    }
     data.push([i + 1, ...cells]);
   }
   const range = target.getRangeByIndexes(0,0,data.length,columnWidths.length);
@@ -189,8 +192,8 @@ for (const [index, row] of suggestions.entries()) {
 }
 addReviewSheet("建议补引", suggestions, ["稿件位置","论文原文","补引理由","推荐文献","引用证据及建议"],
   ["location","original","basis","recommendation","evidence"], [60,220,390,350,410,575]);
-addReviewSheet("格式排版与书写复核", payload.issues ?? [], ["稿件与位置","问题类别","原文或当前版面","判定依据","具体问题","建议修正","复验方式与状态"],
-  ["location","category","observed","basis","problem","correction","verification"], [60,200,160,320,290,295,330,300]);
+addReviewSheet("格式排版与书写复核", payload.issues ?? [], ["稿件位置","问题类别","论文原文","问题及判定依据","建议修正"],
+  ["location","category","observed","basis","correction"], [60,220,170,360,460,370]);
 if (journals.size) addReviewSheet("期刊评级库", ratingRows(journals),
   ["期刊 ID 与身份","身份来源与沿革","体系、版本与时期","状态、等级及学科","来源、匹配与日期","内部质量与建议"],
   ["journal","identity","system","result","evidence","quality"],[60,310,380,220,220,480,330]);
