@@ -30,7 +30,7 @@ const rows = citations.map((row, i) => {
   if (!rating.evidence?.trim() || (rating.grade !== "待核实" && !rating.edition?.trim())) {
     throw new Error(`第 ${i + 1} 条须填写期刊目录核查依据和已核版次。`);
   }
-  const manual = ["1", "2", "未收录", "待核实"].includes(rating.grade);
+  const manual = ["1", "未收录", "待核实"].includes(rating.grade);
   return {...row, originalJudgment: row.judgment, judgment: manual ? "人工复核" : row.judgment};
 });
 
@@ -99,7 +99,7 @@ for (const [i, row] of rows.entries()) {
 ${detail}
 ABS 核查｜${ratingText}`;
     if (judgment !== "引用规范" && !detail.includes(supported)) detail += "\n原引用支持程度｜" + supported;
-    if (["1", "2", "未收录"].includes(grade)) detail += "\n期刊水平较低，建议替换高水平期刊。";
+    if (["1", "未收录"].includes(grade)) detail += "\n期刊水平较低，建议替换高水平期刊。";
     if (grade === "待核实") detail += "\n期刊等级待核实。";
   }
   values.push([i + 1, location, original, topic, row.judgment, source + "\n" + detail]);

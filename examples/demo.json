@@ -34,7 +34,7 @@
       "supported": "表注归属的评分方法正确。",
       "revision": "保留方法出处。",
       "locator": "模拟证据第2页，评分规则。",
-      "journalRating": {"grade": "2", "edition": "模拟目录", "evidence": "模拟期刊 B，仅展示等级触发逻辑。"}
+      "journalRating": {"grade": "1", "edition": "模拟目录", "evidence": "模拟期刊 B，仅展示等级触发逻辑。"}
     }
   ],
   "references": [
