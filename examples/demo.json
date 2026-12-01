@@ -10,7 +10,18 @@
       "supported": "主体、任务与观测结果相符。",
       "revision": "保留。",
       "locator": "模拟证据第4页，表2，查找时间行。",
-      "journalRating": {"grade": "3", "edition": "模拟目录", "evidence": "模拟期刊 A，仅展示字段。"}
+      "audit": {
+        "workId": "Lin (2025) · 虚构示例",
+        "version": "模拟期刊版",
+        "authenticity": "已核实",
+        "match": "直接支持",
+        "style": "合规",
+        "integrity": "已核查",
+        "integrityEvidence": "教学示例中的出版记录",
+        "use": "实证",
+        "ageAdvice": "保留",
+        "journalId": "A"
+      }
     },
     {
       "location": "演示主稿 · 讨论 · 第1段第2句",
@@ -22,7 +33,18 @@
       "supported": "仅支持读者更快定位段落。",
       "revision": "更改表达，将 long-term recall 改为 passage retrieval speed，并相应调整动词。",
       "locator": "模拟证据第3页，结果变量定义；第4页表2。",
-      "journalRating": {"grade": "3", "edition": "模拟目录", "evidence": "模拟期刊 A，仅展示字段。"}
+      "audit": {
+        "workId": "Lin (2025) · 虚构示例",
+        "version": "模拟期刊版",
+        "authenticity": "已核实",
+        "match": "不支持",
+        "style": "合规",
+        "integrity": "已核查",
+        "integrityEvidence": "教学示例中的出版记录",
+        "use": "实证",
+        "ageAdvice": "保留",
+        "journalId": "A"
+      }
     },
     {
       "location": "演示补充材料 · 表1表注",
@@ -34,17 +56,105 @@
       "supported": "表注归属的评分方法正确。",
       "revision": "保留方法出处。",
       "locator": "模拟证据第2页，评分规则。",
-      "journalRating": {"grade": "1", "edition": "模拟目录", "evidence": "模拟期刊 B，仅展示等级触发逻辑。"}
+      "audit": {
+        "workId": "Park (2024) · 虚构示例",
+        "version": "模拟期刊版",
+        "authenticity": "已核实",
+        "match": "直接支持",
+        "style": "合规",
+        "integrity": "已核查",
+        "integrityEvidence": "教学示例中的出版记录",
+        "use": "测量",
+        "ageAdvice": "保留",
+        "journalId": "B",
+        "exemption": "确实采用该来源的原始评分方法"
+      }
     }
   ],
   "references": [
-    {"document":"演示主稿","reference":"Lin, A. (2025). Headings and passage retrieval. Example Journal A, 8(1), 1–9.","judgment":"格式规范","revision":"无"},
-    {"document":"演示补充材料","reference":"Park, B. (2024). Scoring a retrieval task. Example Journal B, 3(1), 12–.","judgment":"需要修改","revision":"模拟刊版显示终页为18，补全页码为12–18。"}
+    {
+      "document": "演示主稿",
+      "reference": "Lin, A. (2025). Headings and passage retrieval. Example Journal A, 8(1), 1–9.",
+      "judgment": "格式规范",
+      "revision": "无"
+    },
+    {
+      "document": "演示补充材料",
+      "reference": "Park, B. (2024). Scoring a retrieval task. Example Journal B, 3(1), 12–.",
+      "judgment": "需要修改",
+      "revision": "模拟刊版显示终页为18，补全页码为12–18。"
+    }
   ],
   "suggestions": [
-    {"location":"演示主稿 · 理论背景 · 第2段第1句","original":"Prior studies find that headings improve delayed recall.","claim":"headings improve delayed recall","basis":"明确将一个可检验的发现归于既有研究。","context":"前文仅引述段落查找速度，未涉及延迟回忆。","action":"在该分句后补直接证据，或将其改为待检验的假设。","evidence":"需有延迟回忆任务及相应组间结果；示例未指定替代论文。"}
+    {
+      "location": "演示主稿 · 理论背景 · 第2段第1句",
+      "original": "Prior studies find that headings improve delayed recall.",
+      "claim": "headings improve delayed recall",
+      "basis": "明确将一个可检验的发现归于既有研究。",
+      "context": "前文仅引述段落查找速度，未涉及延迟回忆。",
+      "action": "在该分句后补直接证据，或将其改为待检验的假设。",
+      "evidence": "需有延迟回忆任务及相应组间结果；示例未指定替代论文。"
+    }
   ],
   "issues": [
-    {"location":"演示补充材料 · 表1表注","category":"术语与统计符号","observed":"方法节写 retrieval time (RT)，表注写 TR。","basis":"方法节首次定义及表头使用 RT。","problem":"表注中两个字母顺序颠倒。","correction":"将表注中的 TR 改为 RT。","verification":"重读方法节、表头与表注，核对三处缩写。待处理"}
+    {
+      "location": "演示补充材料 · 表1表注",
+      "category": "术语与统计符号",
+      "observed": "方法节写 retrieval time (RT)，表注写 TR。",
+      "basis": "方法节首次定义及表头使用 RT。",
+      "problem": "表注中两个字母顺序颠倒。",
+      "correction": "将表注中的 TR 改为 RT。",
+      "verification": "重读方法节、表头与表注，核对三处缩写。待处理"
+    }
+  ],
+  "journals": [
+    {
+      "id": "A",
+      "title": "虚构期刊 A",
+      "identifiers": "模拟标识 A",
+      "publisher": "教学示例",
+      "identityEvidence": "模拟出版记录 A",
+      "history": "模拟记录无更名",
+      "quality": "U",
+      "qualityReason": "演示数据，无实际质量结论。",
+      "ratings": [
+        {
+          "system": "AJG",
+          "edition": "模拟版",
+          "period": "模拟当前",
+          "source": "教学目录第A行",
+          "checked": "2026-12-01",
+          "status": "已核实",
+          "sourceType": "官方",
+          "match": "模拟身份精确匹配",
+          "value": "3",
+          "evidence": "模拟数据，用于演示记录结构。"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "虚构期刊 B",
+      "identifiers": "模拟标识 B",
+      "publisher": "教学示例",
+      "identityEvidence": "模拟出版记录 B",
+      "history": "模拟记录无更名",
+      "quality": "U",
+      "qualityReason": "演示数据，无实际质量结论。",
+      "ratings": [
+        {
+          "system": "AJG",
+          "edition": "模拟版",
+          "period": "模拟当前",
+          "source": "教学目录第B行",
+          "checked": "2026-12-01",
+          "status": "已核实",
+          "sourceType": "官方",
+          "match": "模拟身份精确匹配",
+          "value": "1",
+          "evidence": "模拟数据，用于演示记录结构。"
+        }
+      ]
+    }
   ]
 }

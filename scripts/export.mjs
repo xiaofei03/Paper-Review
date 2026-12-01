@@ -1,3 +1,4 @@
+import { journalIndex, reviewRow, ratingRows } from "./journal-audit.mjs";
 import { readFile, mkdtemp, link, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
@@ -17,23 +18,8 @@ if (!Array.isArray(citations) || !Array.isArray(references)) {
   throw new Error("请在输入 JSON 中提供 citations 和 references 数组；references 须按顺序包含原稿全部书目。");
 }
 
-// Older files can be re-exported without pretending an AJG check took place.
-const hasRatings = citations.some(row => row.journalRating !== undefined);
-const rows = citations.map((row, i) => {
-  if (!hasRatings) return row;
-  const rating = row.journalRating;
-  const validGrades = ["1", "2", "3", "4", "4*", "未收录", "待核实", "不适用"];
-  if (!rating || !validGrades.includes(rating.grade)) {
-    throw new Error(`第 ${i + 1} 条缺少有效的 ABS 核查结果。`);
-  }
-  if (rating.grade === "不适用") return row;
-  if (!rating.evidence?.trim() || (rating.grade !== "待核实" && !rating.edition?.trim())) {
-    throw new Error(`第 ${i + 1} 条须填写期刊目录核查依据和已核版次。`);
-  }
-  const manual = ["1", "未收录", "待核实"].includes(rating.grade);
-  return {...row, originalJudgment: row.judgment, judgment: manual ? "人工复核" : row.judgment};
-});
-
+const journals = journalIndex(payload.journals);
+const rows = citations.map(row => reviewRow(row, journals));
 if (rows.some(row => row.source?.trim() === "此处缺引")) {
   throw new Error("请按补引门槛复查旧缺引记录，移出 citations，合格项填入 suggestions。");
 }
@@ -43,7 +29,7 @@ const sheet = workbook.worksheets.add("引用复核");
 const referenceSheet = workbook.worksheets.add("参考文献格式复核");
 const values = [["序号", "引文位置", "论文原文", "引文主题概括", "规范性判断", "规范证据/修改建议"]];
 const categories = ["引用规范", "需要修改", "人工复核"];
-const actions = /^(增加引用|删除引用|替换引用|更改表达)[。：:，\s]+\S/u;
+const actions = /^(增加引用|删除引用|替换引用|更改表达|补证据)[。：:，\s]+\S/u;
 const widths = [60, 220, 445, 265, 118, 575];
 function linesNeeded(value, width) {
   // Reserve space for word wrapping and differences in Excel font metrics.
@@ -73,18 +59,18 @@ function heading(range) {
 }
 for (const [i, row] of rows.entries()) {
   const {location, original, topic, source, finding, supported, revision, locator} = row;
-  const judgment = row.originalJudgment ?? row.judgment;
+  const judgment = row.judgment;
   if (/^(References|参考文献)[｜|]/iu.test(location)) throw new Error("请将书目条目填入 references 数组。");
   const fields = [location, original, topic, source, finding, supported, revision, locator];
   if (!fields.every(v => typeof v === "string" && v.trim())
       || !categories.includes(judgment)
       || (judgment === "需要修改" && !actions.test(revision))
-      || (judgment === "人工复核" && !/^(获取原文|核对年限)[。：:，\s]+\S/u.test(revision))) {
+      || (judgment === "人工复核" && !/^(获取原文|核对年限|核对身份|核对版本|核对诚信|补证据)[。：:，\s]+\S/u.test(revision))) {
     throw new Error(`第 ${i + 1} 条的定位、四项证据或修改行动不完整`);
   }
   let detail = judgment === "引用规范"
     ? ["文献说了什么｜" + finding, "是否支持原文｜支持。" + supported, "引用证据检索｜" + locator].join("\n")
-    : ["文献说了什么｜" + finding, "是否支持原文｜" + (judgment === "需要修改" ? "不支持。" : "人工复核。") + revision, "复核依据｜" + locator].join("\n");
+    : ["文献说了什么｜" + finding, "是否支持原文｜" + supported + "\n处理建议｜" + revision, "复核依据｜" + locator].join("\n");
   if (judgment === "人工复核" && revision.startsWith("核对年限")) {
     if (typeof row.replacement !== "string" || !row.replacement.trim()) {
       throw new Error(`第 ${i + 1} 条须填写近五年文献替换结论及依据`);
@@ -92,15 +78,19 @@ for (const [i, row] of rows.entries()) {
     detail = ["原引用是否规范｜" + supported + " " + locator,
       "是否建议以近五年文献替换｜" + row.replacement.trim()].join("\n");
   }
-  if (row.originalJudgment !== undefined) {
-    const {grade, edition, evidence} = row.journalRating;
-    const ratingText = [edition, grade, evidence].filter(Boolean).join("｜");
-    detail = `原引用判定｜${judgment}。
-${detail}
-ABS 核查｜${ratingText}`;
-    if (judgment !== "引用规范" && !detail.includes(supported)) detail += "\n原引用支持程度｜" + supported;
-    if (["1", "未收录"].includes(grade)) detail += "\n期刊水平较低，建议替换高水平期刊。";
-    if (grade === "待核实") detail += "\n期刊等级待核实。";
+  if (row.journalRating) {
+    const r = row.journalRating;
+    detail += "\n旧版 AJG 记录｜" + [r.edition,r.grade,r.evidence].filter(Boolean).join("｜");
+  }
+  if (row.audit) {
+    const a = row.audit;
+    detail += "\n文献｜" + [a.workId,a.version,a.use].join("｜")
+      + "\n真实性与匹配｜" + [a.authenticity,a.match,a.style,a.integrity,a.integrityEvidence,a.riskEvidence,a.riskUse].filter(Boolean).join("｜")
+      + "\n期刊｜" + (a.journalId || a.nonJournalReason)
+      + "\n时效性｜" + a.ageAdvice + (a.exemption ? "\nE 豁免｜"+a.exemption : "")
+      + "\n最终建议｜" + (judgment==="引用规范" ? "保留" : revision)
+      + "\n人工确认｜" + (a.confirmation || "未确认");
+    if (a.replacement) detail += "\n替代依据｜"+Object.values(a.replacement).filter(v=>typeof v==="string").join("｜");
   }
   values.push([i + 1, location, original, topic, row.judgment, source + "\n" + detail]);
 }
@@ -179,13 +169,13 @@ function addReviewSheet(name, records, headers, keys, columnWidths) {
   center(range);
   range.format.borders = {preset:"all", style:"thin", color:"#C9D5DC"};
   columnWidths.forEach((w,j) => { target.getRangeByIndexes(0,j,data.length,1).format.columnWidthPx=w; });
-  heading(target.getRange("A1:H1"));
+  heading(target.getRangeByIndexes(0,0,1,columnWidths.length));
   if (records.length) {
-    target.getRangeByIndexes(1,1,records.length,7).format.horizontalAlignment="left";
+    target.getRangeByIndexes(1,1,records.length,keys.length).format.horizontalAlignment="left";
     if (keys.includes("category")) target.getRange("C2:C"+data.length).dataValidation={rule:{type:"list",values:issueCategories}};
     for (let i=1;i<data.length;i++) {
       const lines = Math.max(...data[i].map((v,j)=>linesNeeded(v,columnWidths[j])));
-      target.getRangeByIndexes(i,0,1,8).format.rowHeight=Math.max(42,lines*17+14);
+      target.getRangeByIndexes(i,0,1,columnWidths.length).format.rowHeight=Math.max(42,lines*17+14);
     }
   }
   target.freezePanes.freezeRows(1);
@@ -194,6 +184,9 @@ addReviewSheet("建议补引", payload.suggestions ?? [], ["稿件与位置","�
   ["location","original","claim","basis","context","action","evidence"], [60,200,390,285,330,330,300,420]);
 addReviewSheet("格式排版与书写复核", payload.issues ?? [], ["稿件与位置","问题类别","原文或当前版面","判定依据","具体问题","建议修正","复验方式与状态"],
   ["location","category","observed","basis","problem","correction","verification"], [60,200,160,320,290,295,330,300]);
+if (journals.size) addReviewSheet("期刊评级库", ratingRows(journals),
+  ["期刊 ID 与身份","身份来源与沿革","体系、版本与时期","状态、等级及学科","来源、匹配与日期","内部质量与建议"],
+  ["journal","identity","system","result","evidence","quality"],[60,310,380,220,220,480,330]);
 function addOverview({title, labels, records, sheetName, judgmentColumn, startColumn, columns}) {
   const [label, count, share] = columns;
   const titleArea = summary.getRange(`${label}1:${share}1`);
