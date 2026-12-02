@@ -27,13 +27,38 @@
           "claim": "Lin (2025) reports that readers who used headings located passages more quickly.",
           "evidence": "有标题版平均用时 12 秒，普通版 18 秒。",
           "locator": "第 4 页表 2",
-          "support": "直接支持"
+          "support": "直接支持",
+          "comparison": {
+            "sourceRelation": "两种版式中读者的定位速度",
+            "scope": "这一比较限于该模拟查找任务",
+            "reason": "原句描述找到段落更快，对应完成任务的秒数。",
+            "dimensions": [
+              {
+                "aspect": "结果变量",
+                "claim": "定位所需时间",
+                "source": "两组完成同一任务的秒数",
+                "impact": "一致",
+                "explanation": "速度以定位用时衡量，两者方向对应。"
+              }
+            ]
+          }
         }
       ],
       "reverseReview": {
         "challenge": "是否把描述性均值解释为显著差异？",
         "decision": "引用规范",
-        "reason": "原句只报告速度方向，没有声称统计显著。"
+        "reason": "原句只报告速度方向，没有声称统计显著。",
+        "mode": "独立轮次",
+        "executor": "教学样例 · 原文反查轮",
+        "disputed": false,
+        "assessments": [
+          {
+            "claim": "Lin (2025) reports that readers who used headings located passages more quickly.",
+            "support": "直接支持",
+            "locator": "第 4 页表 2",
+            "evidence": "表 2 将两个组的用时作为描述性均值列示，并未显示显著性检验。"
+          }
+        ]
       }
     },
     {
@@ -65,13 +90,38 @@
           "claim": "Headings improve long-term recall (Lin, 2025).",
           "evidence": "实验只计查找耗时，明确未测量记忆。",
           "locator": "第 2 页 Question 与第 4 页表 2",
-          "support": "不支持"
+          "support": "不支持",
+          "comparison": {
+            "sourceRelation": "两组阅读版式与查找耗时的比较",
+            "scope": "只能回答定位任务，不涉及延迟记忆",
+            "reason": "原文没有在阅读后经过一段时间再测记忆。",
+            "dimensions": [
+              {
+                "aspect": "结果变量",
+                "claim": "长期回忆",
+                "source": "当前段落定位用时",
+                "impact": "实质差异",
+                "explanation": "定位用时没有测量记忆保持。"
+              }
+            ]
+          }
         }
       ],
       "reverseReview": {
         "challenge": "有没有长期测量可以支持记忆主张？",
         "decision": "需要修改",
-        "reason": "已回查研究问题、方法与表 2。其时间维度是完成单次任务所需时间。"
+        "reason": "已回查研究问题、方法与表 2。其时间维度是完成单次任务所需时间。",
+        "mode": "独立轮次",
+        "executor": "教学样例 · 原文反查轮",
+        "disputed": false,
+        "assessments": [
+          {
+            "claim": "Headings improve long-term recall (Lin, 2025).",
+            "support": "不支持",
+            "locator": "第 2 页 Question 与第 4 页表 2",
+            "evidence": "作者说明没有安排延迟回忆测验。"
+          }
+        ]
       }
     },
     {
@@ -102,13 +152,38 @@
           "claim": "The task follows Park (2024).",
           "evidence": "方法说明按正确定位的段落个数计分。",
           "locator": "第 2 页 Scoring",
-          "support": "直接支持"
+          "support": "直接支持",
+          "comparison": {
+            "sourceRelation": "按定位正确的段落数确定任务分数",
+            "scope": "适用范围为这一计分办法",
+            "reason": "原文的计分单位对应稿件表注。",
+            "dimensions": [
+              {
+                "aspect": "变量测量",
+                "claim": "定位正确的段落数",
+                "source": "每次正确定位计入得分",
+                "impact": "一致",
+                "explanation": "二者以相同的正确定位次数作为得分单位。"
+              }
+            ]
+          }
         }
       ],
       "reverseReview": {
         "challenge": "稿件是否声称该评分方法经过效度验证？",
         "decision": "引用规范",
-        "reason": "表注仅归属计分方法，证据范围与用法一致。"
+        "reason": "表注仅归属计分方法，证据范围与用法一致。",
+        "mode": "独立轮次",
+        "executor": "教学样例 · 原文反查轮",
+        "disputed": false,
+        "assessments": [
+          {
+            "claim": "The task follows Park (2024).",
+            "support": "直接支持",
+            "locator": "第 2 页 Scoring",
+            "evidence": "方法说明只给正确定位次数的评分规则，未提供测量效度估计。"
+          }
+        ]
       }
     },
     {
@@ -135,7 +210,30 @@
       "reverseReview": {
         "challenge": "题名能否独立确认随访设计？",
         "decision": "人工复核",
-        "reason": "书目信息不能核对测量时点，应保留人工复核。"
+        "reason": "书目信息不能核对测量时点，应保留人工复核。",
+        "mode": "独立轮次",
+        "executor": "教学样例 · 原文反查轮",
+        "disputed": false,
+        "assessments": [
+          {
+            "claim": "The missing source describes a follow-up study (Mo, 2025).",
+            "support": "暂时无法核实",
+            "locator": "缺本地附件，无全文定位",
+            "evidence": "本地没有可供复核研究对象、设计及结果的原文。"
+          }
+        ]
+      },
+      "audit": {
+        "workId": "demo:missing",
+        "authenticity": "待核实",
+        "version": "版本待确认",
+        "use": "随访研究的归属",
+        "ageAdvice": "书目信息待核",
+        "style": "待核实",
+        "integrity": "待核实",
+        "integrityEvidence": "教学缺件仅提供题名与作者年份。",
+        "match": "证据不足",
+        "nonJournalReason": "缺件教学来源，出版物类型未提供。"
       }
     }
   ],
@@ -253,7 +351,7 @@
         {
           "heading": "研究问题",
           "text": "标题是否影响定位段落的速度？",
-          "locator": "第 2 页",
+          "locator": "第 2 页 Question",
           "kind": "question"
         },
         {
@@ -265,19 +363,19 @@
         {
           "heading": "数据样本",
           "text": "两组各四名模拟读者。",
-          "locator": "第 3 页",
+          "locator": "第 3 页 Methods",
           "kind": "material"
         },
         {
           "heading": "设计与方法",
           "text": "比较两种版式，记录定位任务耗时。",
-          "locator": "第 3 页",
+          "locator": "第 3 页 Methods",
           "kind": "method"
         },
         {
           "heading": "主要研究内容",
           "text": "对照有标题和纯文本两组。",
-          "locator": "第 3 页",
+          "locator": "第 3 页 Methods",
           "kind": "analysis"
         },
         {
@@ -289,13 +387,50 @@
         {
           "heading": "研究边界",
           "text": "没有测量延迟记忆，无法由速度推及回忆效果。",
-          "locator": "第 2、4 页",
+          "locator": "第 2 页 Question 和第 4 页表 2",
           "kind": "boundary"
         }
       ],
       "studyType": "实验",
       "availability": "完整本地PDF",
-      "readingStatus": "已完成全文精读"
+      "readingStatus": "已完成全文精读",
+      "studyEvidence": [
+        {
+          "role": "sample",
+          "finding": "模拟实验每组四名读者，共八名。",
+          "locator": "第 3 页 Methods 分组说明"
+        },
+        {
+          "role": "measurement",
+          "finding": "从任务启动到找到指定段落的秒数。",
+          "locator": "第 3 页 Methods 计时变量"
+        },
+        {
+          "role": "design",
+          "finding": "两组阅读同一份文本的有标题和纯文本版本，并完成相同查找任务。",
+          "locator": "第 3 页 Methods 组别对照"
+        },
+        {
+          "role": "result",
+          "finding": "表中列出的有标题版组平均 12 秒、普通版组平均 18 秒。",
+          "locator": "第 4 页表 2 time to locate the target passage"
+        }
+      ],
+      "dossierReview": {
+        "decision": "通过",
+        "mode": "独立轮次",
+        "checks": [
+          {
+            "locator": "第 3 页 Methods 组别对照",
+            "finding": "两组阅读同一份文本的有标题和纯文本版本，并完成相同查找任务。"
+          },
+          {
+            "locator": "第 4 页表 2 time to locate the target passage",
+            "finding": "表中列出的有标题版组平均 12 秒、普通版组平均 18 秒。"
+          }
+        ],
+        "executor": "教学样例 · 文献理解复读轮"
+      }
     },
     {
       "workId": "Park (2024) · 虚构示例",
@@ -328,13 +463,40 @@
         {
           "heading": "适用边界",
           "text": "方法说明未验证效度。",
-          "locator": "第 2 页",
+          "locator": "第 2 页 Scoring",
           "kind": "boundary"
         }
       ],
       "studyType": "方法说明",
       "availability": "完整本地PDF",
-      "readingStatus": "已完成全文精读"
+      "readingStatus": "已完成全文精读",
+      "studyEvidence": [
+        {
+          "role": "design",
+          "finding": "说明段落定位任务中怎样根据作答正确性计分。",
+          "locator": "第 2 页 Scoring"
+        },
+        {
+          "role": "result",
+          "finding": "规定用正确定位的段落总数作为任务得分。",
+          "locator": "第 2 页 Scoring 计分定义"
+        }
+      ],
+      "dossierReview": {
+        "decision": "通过",
+        "mode": "独立轮次",
+        "checks": [
+          {
+            "locator": "第 2 页 Scoring",
+            "finding": "说明段落定位任务中怎样根据作答正确性计分。"
+          },
+          {
+            "locator": "第 2 页 Scoring 计分定义",
+            "finding": "规定用正确定位的段落总数作为任务得分。"
+          }
+        ],
+        "executor": "教学样例 · 文献理解复读轮"
+      }
     },
     {
       "workId": "demo:missing",
@@ -345,5 +507,5 @@
       "readingStatus": "尚未获取可靠原文"
     }
   ],
-  "reviewVersion": 2
+  "reviewVersion": 3
 }

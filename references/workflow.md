@@ -15,7 +15,7 @@
 |references|每项 id、document、location、reference（可见书目原文）；document 同时作报告的简明稿件名|
 |emptyReasons|某一对象数组为空时以其字段名为键填写实际原因。局部缺失时在 scope 逐文件注明范围，无法渲染须注明哪些页未查|
 
-各清单内部 ID 唯一。录入前对照原稿核对解析遗漏、页数和图表，指纹不能证明解析已完整。冻结后发现漏收原始对象或出现新稿，建立新任务，保留旧库供按指纹和原文定位复核。
+localOnly 是可选布尔值，仅在用户明确限定本地补引时设为 true。各清单内部 ID 唯一。录入前对照原稿核对解析遗漏、页数和图表，指纹不能证明解析已完整。冻结后发现漏收原始对象或出现新稿，建立新任务，保留旧库供按指纹和原文定位复核。
 
 ## 分批保存与准确性验收
 
@@ -31,18 +31,19 @@ records 的键必须来自本轮清单。相同 ID 的新记录替换旧记录�
 |---|---|
 |identity|按冻结清单的独立 workId 记录 title、availability；有本地 PDF 时提交绝对 pdf 路径与 sha256。|
 |read|逐篇独立登记 readingStatus、passages（每项 locator、finding），缺件或未读全记 limit。精读者仅接收文件与身份。|
-|dossier|work 为独立研究详解，来源和阅读状态须与前两轮一致；另行核对详解对问题、方法、结论与边界的解释。|
+|dossier|work 为独立研究详解，来源和阅读状态须与前两轮一致；work.studyEvidence 按文献类型分别记录样本、测量、设计及发现的证据；详解中不预填 dossierReview。|
+|understanding|独立理解复审员读取原 PDF 与详解，以 dossierReview.checks 逐项记录 locator、finding。decision 填“通过”或“退回精读”；缺件等已明示限制填“受限”与 limit。发现实质缺漏时先提交退回意见；脚本回到 read，仅退回文献须重读，其余 ID 保留已验收底稿。重读记录加 revisit.locator、revisit.finding 回应具体问题。|
 |decompose|按每次出现记录 claims 字符串数组；从原稿上下文拆分本来源实际承担的子论断。|
-|evidence|每条记录的 claimMatches 数组按 claims 原序逐项填写 claim、evidence、locator、support。|
+|evidence|每条记录的 claimMatches 数组按 claims 原序逐项填写 claim、evidence、locator、support 及实际适用的 comparison 维度，见 v3 示例。|
 |citation|row 记录初判；extra.journals 记录身份目录，必要时 extra.candidateWorks 登记替换文献。|
-|reverse|各行 reverseReview 含 challenge、decision、reason。复审先独立核原稿、文献与反例，再比较初判；mode 填实际使用的独立上下文或独立轮次。|
-|academic|各行 workCheck、claimCheck 分别记录详解和逐项匹配的学术回查，row 为最终行，gaps 数组列待补证的 claim、need。部分支持等缺证项若未转补引，disposition 解释删引、收窄、组内覆盖或缺件待核的去向。若局限仍待解决，记录具体范围。阶段 3 的 scan 用 sourceCitation 与 claim 承接各缺口，同时独立扫描其余全文。|
+|reverse|各行 reverseReview 含 challenge、decision、reason，assessments 记录独立分句的 claim、support、evidence、locator，disputed 是是否存在应显式裁决的实质疑点。复审先独立核原稿、文献与反例，再比较初判；mode 填实际使用的独立上下文或独立轮次。|
+|academic|各行 workCheck、claimCheck 分别记录详解和逐项匹配的学术回查，row 为最终行，gaps 数组列待补证的 claim、need。部分支持等缺证项若未转补引，disposition 解释删引、收窄、组内覆盖或缺件待核的去向。原始初判和独立反审分别冻结。出现判定、支持类型或实质疑点分歧时，回到 PDF 后另存 resolution.locator、evidence、reason、decision 及本轮最终 claimMatches；即使重新开轮且现在标签相同，已登记的分歧仍须处理。若局限仍待解决，记录具体范围。阶段 3 的 scan 用 sourceCitation 与 claim 承接各缺口，同时独立扫描其余全文。|
 |format|row 为既有 references 行，links 枚举对应的引用出现 ID|
 |match|每次引用的 links 枚举对应书目 ID。两个方向分别对原文检查；未匹配项保留空数组，note 记录缺项或歧义与处理|
 |scan|每段 claims 列全部候选，各含全局唯一 id、location、original（完整原句）；在 note 中区分同句各待证分句，或在各候选加 claim 字段|
 |decide|以每个论断 ID 为键，decision 取必须补引、建议补引、已有支持、无需补引、先调整表述|
-|search|逐缺口写 query 及实际检索范围、追溯和结果；不能检索写 limit|
-|verify|逐缺口写核证记录及既有 suggestions 行 row。与 scan 的原句、位置相同。正式推荐关联已读 workIds，另在 row.sourceMatches 按篇记录 workId、实际支持的 claim、evidence、locator、support（直接支持、理论支持或间接支持），证据层级须与改写后的论断相符。额外来源放 extra.candidateWorks（已有来源直接关联）。先调整表述且无最终建议可省略 row。缺证据时写 limit|
+|search|逐缺口写 query、实际检索范围及候选 candidates，每项含 id（与 workId 同一标识）、title、source（数据库和可追溯检索记录）、origin（本地／外部）、screening（待核全文／本地全文待核证／排除）。无匹配且未限定本地时允许查出版社、学术数据库或引文追溯。确无结果写空数组，不能检索写 limit。|
+|verify|逐缺口写核证记录及既有 suggestions 行 row。与 scan 的原句、位置相同。正式推荐关联已读 workIds，另在 row.sourceMatches 按篇记录 workId、实际支持的 claim、evidence、locator、support（直接支持、理论支持或间接支持），证据层级须与改写后的论断相符。正式推荐须出自本缺口的检索清单，外部发现另记 acquisition[workId]（合法取得本地已核全文的来源）。仅有摘要的候选留在 search；保留缺口及限制。额外来源放 extra.candidateWorks（已有来源直接关联）。先调整表述且无最终建议可省略 row。缺证据时写 limit|
 |rescan|从原稿再读每段，记录遗漏检查及 newClaims 数组；发现新项必须退回 scan，不得清空新项直接通过|
 |language、meaning、terms、structure、visual|分别按段、段、段、编号对象、实际页记录；每项 issues 数组列既有报告问题行，附 paragraph 作为稿件顺序锚点。无确认问题填空数组。terms 的 note 或 extra 保存术语索引。异常须注明原稿／渲染页定位|
 |global|固定 ID 为 coverage、evidence、conflicts、ratings、counts，分别记录与原稿、阶段底稿及来源的核验；extra.journals 是最终完整期刊目录，确无期刊时显式传空数组|
@@ -57,4 +58,10 @@ records 的键必须来自本轮清单。相同 ID 的新记录替换旧记录�
 
 旧版数据库可用 inspect 导出原底稿。对旧目录执行 upgrade 会在 history.legacy 保留完整旧记录，并从相同版本原稿的 identity 轮开始重新验收。新任务直接 init。
 
-在 read、decompose、reverse 轮可执行 `packet 轮名` 输出分工输入。精读包仅含身份与原文路径；反审包包含原稿与独立详解。身份核验 note 仅写身份信息，独立包交给无父对话历史的上下文，初判在形成反审意见后再对照。
+## 执行独立角色
+
+当 read、understanding、decompose、reverse 成为当前轮时，主调度运行 `packet 轮名 [ID ...]`，按需拆分批次。使用宿主的子任务工具启动实际任务（Codex 使用 spawn_agent，fork_turns=none）。把包及通用审阅规则交给执行者，明确只访问指定原稿／PDF／规则，不读历史输出、测试参考答案或任务数据库。保存子任务返回的原始结果及真实任务标识。decompose 的审核员可在此独立上下文继续 evidence 和 citation；reverse 必须另外启动。原文缺失据实记限制。精读包仅含身份与 PDF；理解复审包另含独立详解；引用审核包含稿件与详解；学术反审包只有原稿、原句、原文身份及路径。理解复审退回时，重读包包含相应的原文核对要求。
+
+四个角色各行均记录 mode、executor。使用子任务时写“独立上下文”及宿主实际返回的子任务 ID。宿主无该能力时执行分隔轮次，写“独立轮次”及实际轮次名称。脚本检查标识与包范围，实际模型执行、原文精读、宿主访问权限及工具日志由主调度核实。不能仅运行 packet 后填写独立子任务标识。
+
+补引 search 轮在本地无合适候选且未限定本地时，如外部也无命中，externalSearch 登记实际检索途径及结果；连接、授权或数据库限制写入 limit。

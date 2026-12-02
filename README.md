@@ -93,7 +93,7 @@ git -C ~/.codex/skills/paper-review pull --ff-only
 想直接体验结果，可以下载 [demo.xlsx](examples/demo.xlsx) 用 Excel 或 WPS 打开。要复现导出，请在装有 Node.js 并且可以解析 `@oai/artifact-tool` 的环境中，从仓库根目录执行：
 
 ```bash
-node scripts/export.mjs examples/demo.json demo-review.xlsx
+node scripts/export.mjs --historical examples/demo.json demo-review.xlsx
 ```
 
 导出器读取四组已经完成复核的记录，并负责排版、统计和绘图。它本身不执行文献检索或阅读全文。若运行时已随宿主提供该库，可以让 `NODE_PATH` 指向实际包含 `@oai/artifact-tool` 的 `node_modules`，然后重试。输出路径须使用尚未存在的文件名。
@@ -112,4 +112,6 @@ node scripts/export.mjs examples/demo.json demo-review.xlsx
 
 ## 精读与反向审查
 
-新任务先建立独立文献详解，再拆解稿件论断、逐项匹配证据并独立反审。可查看[八步执行规则](references/evidence-matching.md)、[真实报告诊断及三篇刊版回测](docs/report-diagnosis.md)和[程度效应、时间效应与概念研究回归案例](docs/evidence-regression.md)。教学 HTML 展示 v2 字段，真实文献案例另列其实际来源与页表定位。
+新任务先建立独立文献详解，再拆解稿件论断、逐项匹配证据并独立反审。可查看[八步执行规则](references/evidence-matching.md)、[真实报告诊断及三篇刊版回测](docs/report-diagnosis.md)和[程度效应、时间效应与概念研究回归案例](docs/evidence-regression.md)。教学 HTML 展示当前严格协议字段，真实文献案例另列其实际来源与页表定位。
+
+当前正式提交使用 v3 协议。[工作流与角色任务包](references/workflow.md)说明四类角色的输入、返回与退回条件。[学术盲测](tests/semantic/README.md)与程序测试分开执行。

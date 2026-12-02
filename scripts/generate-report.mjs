@@ -1,4 +1,4 @@
-import {checkDossier,checkClaimReview} from './evidence-quality.mjs';
+import {checkDossier,checkClaimReview,checkComparison} from './evidence-quality.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -19,7 +19,7 @@ function key(value){
  const id=string(value,'workId').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\/|^doi:\s*/i,'');
  return id.startsWith('10.')?id.toLowerCase():id;
 }
-export async function validateWork(item,base,{strict=true}={}){
+export async function validateWork(item,base,{strict=true,preliminary=false}={}){
   const id=key(item.workId);
   const {title,status,sections=[],reason='',url=''}=item;
   string(title,'文献题名');
@@ -38,12 +38,17 @@ export async function validateWork(item,base,{strict=true}={}){
    string(reason,'待核原因');if(sections.length) throw Error('缺全文或未充分阅读时禁止撰写研究详解');
   }
   if(url&&!/^https?:\/\//i.test(url)) throw Error('无效文献链接');
-  if(strict) checkDossier(item);
+  if(strict) checkDossier(item,{preliminary});
   return {id,title,status,reason,url,readingStatus:item.readingStatus,availability:item.availability,studyType:item.studyType,version:item.version,readCoverage:item.readCoverage,identity:item.identity,sections};
 }
-export async function build(data,base){
- if(data.reviewVersion!=null && data.reviewVersion!==2) throw Error("未知复核协议版本");
- const strict=data.reviewVersion===2;
+export function reportMode(data,{historical=false}={}){
+ if(historical && [undefined,1,2].includes(data.reviewVersion)) return 'historical';
+ if(!historical && data.reviewVersion===3) return 'formal';
+ throw Error(historical?'历史重导仅接收旧版结构化数据':'正式复核必须使用 reviewVersion 3，旧数据请显式使用 --historical');
+}
+export async function build(data,base,options={}){
+ const mode=reportMode(data,options);
+ const strict=mode==='formal';
  for(const name of ['citations','references','suggestions','issues','journals','works'])
   if(!Array.isArray(data[name])) throw Error('缺少数组 '+name);
  const report=data.report;
@@ -73,6 +78,7 @@ export async function build(data,base){
     for(const m of matches){
      if(!ids.delete(key(m.workId))||!['直接支持','理论支持','间接支持'].includes(m.support))throw Error('推荐来源与论断匹配不一致');
      for(const n of ['claim','evidence','locator'])string(m[n],n);
+     checkComparison(m);
     }
    }
   }
@@ -85,7 +91,11 @@ export async function build(data,base){
    if(row.judgment==='引用规范'||(row.judgment==='需要修改'&&row.audit?.style!=='错误'&&row.audit?.authenticity!=='错误')) throw Error('缺全文证据不能作内容判定 '+id);
    if(row.core!=='暂无法核实') throw Error('未充分阅读时核心内容须填暂无法核实');
   }
-  if(strict) checkClaimReview(row,work);
+  if(strict){
+   if(row.workId && row.audit?.workId && key(row.workId)!==id) throw Error('审核与正文引用来源冲突');
+   if(!row.audit?.workId) throw Error('正式引用缺原始审核依据');
+   checkClaimReview(row,work);
+  }
   if(row.audit?.replacement) requireRead(row.audit.replacement.workId);
   used.add(id);
   return [...citationCells(reviewRow(row,journals),i+1,journals),id];
@@ -102,10 +112,10 @@ export async function build(data,base){
  for(const issue of data.issues) if(!categories.includes(issue.category)) throw Error('未知问题类别 '+issue.category);
  const tables=[citations,refs,rows(data.suggestions,['location','original','basis','recommendation','evidence']),
  rows(data.issues,['location','category','observed','basis','correction']),rows(ratingRows(journals),['journal','identity','system','result','evidence','quality'])];
- return {reviewVersion:strict?2:1,claimReviews:data.citations.map(r=>({matches:r.claimMatches,reverse:r.reverseReview})),report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
+ return {reviewVersion:data.reviewVersion??1,mode,claimReviews:data.citations.map(r=>({matches:r.claimMatches,reverse:r.reverseReview,resolution:r.resolution})),report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
 }
-export async function generate(input,output){
- const model=await build(JSON.parse(await readFile(input,'utf8')),dirname(resolve(input)));
+export async function generate(input,output,options={}){
+ const model=await build(JSON.parse(await readFile(input,'utf8')),dirname(resolve(input)),options);
  const template=await readFile(new URL('../assets/review_template.html',import.meta.url),'utf8');
  const token='__REVIEW_JSON__';
  if(template.split(token).length!==2) throw Error('模板数据入口异常');
@@ -113,6 +123,9 @@ export async function generate(input,output){
  await writeFile(output,template.replace(token,()=>json),{flag:'wx'});
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- if(!process.argv[2]) throw Error('用法：node generate-report.mjs rows.json [report.html]');
- await generate(process.argv[2],process.argv[3]||'论文综合复核报告.html');
+ const args=process.argv.slice(2);
+ const historical=args[0]==='--historical';
+ if(historical) args.shift();
+ if(!args[0]||args.length>2) throw Error('用法：node generate-report.mjs [--historical] rows.json [输出.html]');
+ await generate(args[0],args[1]||(historical?'历史复核记录.html':'论文综合复核报告.html'),{historical});
 }

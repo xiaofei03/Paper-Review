@@ -76,7 +76,7 @@ class Workflow(unittest.TestCase):
         db = self.root / "workflow.sqlite"
         with sqlite3.connect(db) as conn:
             old = json.loads(conn.execute("select data from checkpoint").fetchone()[0])
-            old.pop("version")
+            old["version"] = 2
             old["cursor"] = 1
             old["done"] = dict(citation=dict(status="验收通过"))
             conn.execute("update checkpoint set data=?", (json.dumps(old),))
@@ -94,18 +94,54 @@ class Workflow(unittest.TestCase):
         self.accept("identity", {w["workId"]:{f:w[f] for f in ["title","availability","pdf","sha256"] if f in w}
                                  for w in d["works"]})
         self.assertEqual(set(json.loads(self.call("packet","read"))), {"round","identities"})
-        self.accept("read", {w["workId"]:dict(readingStatus=w["readingStatus"], **(
+        readings = {w["workId"]:dict(readingStatus=w["readingStatus"], executor="教学精读轮", mode="独立轮次", **(
             dict(passages=[dict(locator=t["locator"],finding=t["text"]) for t in w["sections"]])
-            if w.get("sections") else dict(limit=w["reason"]))) for w in d["works"]})
-        self.accept("dossier", {w["workId"]:dict(work=w) for w in d["works"]})
-        self.accept("decompose", {str(i):dict(claims=[v["claim"] for v in r["claimMatches"]])
+            if w.get("sections") else dict(limit=w["reason"]))) for w in d["works"]}
+        self.accept("read", readings)
+        dossiers = {w["workId"]:dict(work={k:v for k,v in w.items() if k!="dossierReview"}) for w in d["works"]}
+        self.accept("dossier", dossiers)
+        reviewed = {}
+        for w in d["works"]:
+            if w["status"] == "已充分阅读":
+                reviewed[w["workId"]] = dict(dossierReview=w["dossierReview"], mode="独立轮次", executor="教学复读轮")
+            else:
+                reviewed[w["workId"]] = dict(dossierReview={"decision":"受限"}, limit=w["reason"],
+                                             mode="独立轮次", executor="教学可得性复核")
+        packet = json.loads(self.call("packet","understanding"))
+        self.assertNotIn("citations", packet)
+        key = d["works"][0]["workId"]
+        rejected = {**reviewed, key: {**reviewed[key], "dossierReview":{
+                    **reviewed[key]["dossierReview"], "decision":"退回精读"}}}
+        self.accept("understanding", rejected)
+        pending = json.loads(self.call("status"))["rounds"]
+        self.assertEqual(next(t for t in pending if t["name"]=="read")["pending"], [key])
+        readings[key]["revisit"] = {"finding":"复读任务分组材料，核对标题版本和定位用时",
+                                    "locator":"第 3 页 Methods 任务说明，第 4 页表 2"}
+        self.accept("read", {key:readings[key]})
+        self.accept("dossier", {key:dossiers[key]})
+        self.accept("understanding", {key:reviewed[key]})
+        self.accept("decompose", {str(i):dict(executor="分句轮", mode="独立轮次", claims=[v["claim"] for v in r["claimMatches"]])
                     for i,r in enumerate(d["citations"])})
         self.accept("evidence", {str(i):dict(claimMatches=r["claimMatches"]) for i,r in enumerate(d["citations"])})
         self.accept("citation", {str(i):dict(row=r) for i,r in enumerate(d["citations"])}, journals=d["journals"])
-        self.accept("reverse", {str(i):dict(reverseReview=r["reverseReview"],mode="独立轮次") for i,r in enumerate(d["citations"])})
+        blind = json.loads(self.call("packet","reverse","0"))
+        self.assertNotIn("dossiers", blind)
+        self.assertEqual([c["id"] for c in blind["citations"]], ["0"])
+        self.assertNotIn("judgment", json.dumps(blind))
+        reverse = {str(i):dict(reverseReview=dict(r["reverseReview"], assessments=r["claimMatches"],disputed=i==0),
+                                   mode="独立轮次", executor="独立反审轮") for i,r in enumerate(d["citations"])}
+        self.accept("reverse", reverse)
         row = d["suggestions"][0]
-        self.accept("academic", {str(i):dict(row=r, workCheck="教学研究设计已核", claimCheck="核过证据边界", gaps=[dict(claim="延迟回忆证据", need="延迟测量")] if i == 0 else [], disposition="缺件留待人工核实，错配建议收窄原句")
-                    for i,r in enumerate(d["citations"])})
+        final_rows = {str(i):dict(row=r, workCheck="教学研究设计已核", claimCheck="核过证据边界", gaps=[dict(claim="延迟回忆证据", need="延迟测量")] if i == 0 else [], disposition="缺件留待人工核实，错配建议收窄原句")
+                    for i,r in enumerate(d["citations"])}
+        self.call("save","academic",self.file(dict(records={k:dict(r,note="回查") for k,r in final_rows.items()},
+                                                 accuracy="核查原稿")))
+        self.call("accept","academic",ok=False)
+        final_rows["0"].update(resolution=dict(decision=d["citations"][0]["judgment"],
+                              locator="PDF 第四页表2、定位任务结果段", evidence="标题组记录更短的定位用时",
+                              reason="稿件仅比较定位耗时，与该表所测结果及比较范围一致"),
+                              claimMatches=d["citations"][0]["claimMatches"])
+        self.accept("academic", final_rows)
         self.accept("format", {str(i):dict(row=dict(r, document=self.doc), links=["0"] if i==0 else [])
                                for i,r in enumerate(d["references"])})
         match = {str(i):dict(links=["0"] if i==0 else []) for i in range(len(d["citations"]))}
@@ -118,8 +154,13 @@ class Workflow(unittest.TestCase):
         self.call("accept","scan",ok=False)
         self.accept("scan", {"p":dict(claims=[dict(id="q",sourceCitation="0",claim="延迟回忆证据",location=row["location"],original=row["original"])])})
         self.accept("decide", {"q":dict(decision="必须补引")})
-        self.accept("search", {"q":dict(query="delayed recall")})
-        self.accept("verify", {"q":dict(row=row, limit="本地证据不足")})
+        search = {"q":dict(query="delayed recall", candidates=[dict(id="outside", title="教学检索命中",
+                   source="出版社元数据测试夹具", origin="外部", screening="待核全文")])}
+        self.accept("search", search)
+        bad = dict(row, workIds=["outside"], recommendation="教学检索命中")
+        self.call("save","verify",self.file(dict(records={"q":dict(row=bad,note="仅有摘要")},accuracy="已筛选")))
+        self.call("accept","verify",ok=False)
+        self.accept("verify", {"q":dict(row=row, limit="仅有外部题录，全文待核")})
         self.call("save", "rescan", self.file(dict(records={"p":{"note":"发现遗漏", "newClaims":["q2"]}}, accuracy="核对")))
         self.call("accept", "rescan", ok=False)
         self.assertIn("需要补查", self.call("status"))
@@ -128,7 +169,7 @@ class Workflow(unittest.TestCase):
         self.call("reopen", "scan", "复查发现 q2")
         self.accept("scan", {"p":dict(claims=[dict(id=k,location=row["location"],original=row["original"], **(dict(sourceCitation="0",claim="延迟回忆证据") if k=="q" else {})) for k in ["q","q2"]])})
         self.accept("decide", {"q":dict(decision="必须补引"), "q2":dict(decision="已有支持")})
-        self.accept("search", {"q":dict(query="delayed recall")})
+        self.accept("search", {"q":dict(query="delayed recall", externalSearch="教学数据库题名及摘要检索，无直接测量延迟回忆的合格来源")})
         self.accept("verify", {"q":dict(row=row, limit="本地证据不足")})
         self.accept("rescan", {"p":dict(newClaims=[])})
         for name in ["language","meaning","terms"]:

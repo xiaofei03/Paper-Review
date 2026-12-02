@@ -1,3 +1,4 @@
+import {build,reportMode} from './generate-report.mjs';
 import { citationCells, citationHeaders } from "./citation-display.mjs";
 import { journalIndex, reviewRow, ratingRows } from "./journal-audit.mjs";
 import { readFile, mkdtemp, link, rm } from "node:fs/promises";
@@ -5,12 +6,12 @@ import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const require = createRequire(import.meta.url);
-const library = require.resolve("@oai/artifact-tool");
-const { Workbook, SpreadsheetFile } = await import(pathToFileURL(library));
-const [input, output] = process.argv.slice(2);
-if (!input || !output?.toLowerCase().endsWith(".xlsx")) {
-  throw new Error("Usage: node export.mjs rows.json result.xlsx");
+const args=process.argv.slice(2);
+const historical=args[0]==="--historical";
+if(historical) args.shift();
+const [input,output]=args;
+if (args.length!==2 || !input || !output?.toLowerCase().endsWith(".xlsx")) {
+  throw new Error("Usage: node export.mjs [--historical] rows.json result.xlsx");
 }
 const payload = JSON.parse(await readFile(input, "utf8"));
 const citations = payload?.citations;
@@ -19,7 +20,12 @@ if (!Array.isArray(citations) || !Array.isArray(references)) {
   throw new Error("请在输入 JSON 中提供 citations 和 references 数组；references 须按顺序包含原稿全部书目。");
 }
 
-const htmlModel=payload.works ? await (await import("./generate-report.mjs")).build(payload, dirname(input)) : null;
+const mode=reportMode(payload,{historical});
+const htmlModel=(mode==='formal'||payload.works) ? await build(payload,dirname(input),{historical}) : null;
+const require = createRequire(import.meta.url);
+const library = require.resolve("@oai/artifact-tool");
+const { Workbook, SpreadsheetFile } = await import(pathToFileURL(library));
+
 const journals = journalIndex(payload.journals);
 const rows = citations.map(row => reviewRow(row, journals));
 if (rows.some(row => row.source?.trim() === "此处缺引")) {
@@ -205,7 +211,7 @@ summary.getRange("D1").format.columnWidthPx = 24;
 
 const note = summary.getRange("A7:G7");
 note.merge();
-note.values = [[`已有引文 ${rows.length} 次；参考文献 ${references.length} 条。`]];
+note.values = [[`${historical?"历史记录重导 · ":""}已有引文 ${rows.length} 次；参考文献 ${references.length} 条。`]];
 center(note);
 note.format.rowHeight = 30;
 workbook.recalculate();

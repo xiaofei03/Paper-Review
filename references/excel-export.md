@@ -8,6 +8,6 @@
 
 按章节对照独立的原稿清单，逐项核对“位置＋文献”，清点“拆分后的已有引文次数＝引用复核数据行数”。顺序相同、序号连续后再导出。明细第六列左对齐，其余列及汇总居中，全部垂直居中。列宽按内容分配，长文本换行；明确设置表头高度，并根据中英文宽度和实际换行逐行留足高度。初始视图显示 A1，冻结表头。“复核概览”在同一页并排显示“引用复核概览”和“参考文献复核概览”，每组各有分类统计表和动态饼图。左组按“引用复核”判断列统计引用规范、需要修改、人工复核，分母仅含稿件实际出现的引文；右组按“引文格式”判断列统计格式规范、需要修改、人工复核，分母为书目条数。各表显示条数、占比及合计，饼图仅引用本组分类统计。空清单显示零条，避免除零。验收时分别比对两组分类计数、分母及饼图数据源。重新打开文件，核对五张工作表、四张明细表的列数和行数、通过项可见证据及图表数据；预览表头、最长行和饼图，确认无截字。若输入缺页或整章无法读取，在交付消息中说明实际覆盖范围。仅交付结果表，临时清单留在工作目录。
 
-可用随附的 `scripts/export.mjs` 导出。输入为 UTF-8 JSON 对象，含四个按原稿顺序排列的数组。每条 `references` 记录含 `reference`（原稿完整书目）、`judgment`、`revision`；每条 citations 记录按结构化输入约定提供对应状态的证据。旧年限复核先依据实际内容重判，将年限、评级及历史结论保留在后台。调用 `node export.mjs rows.json result.xlsx`；若未能直接解析 artifact-tool，将 `NODE_PATH` 指向工作区运行时的 node_modules。结果路径使用新文件名。
+可用随附的 `scripts/export.mjs` 导出。输入为 UTF-8 JSON 对象，含四个按原稿顺序排列的数组。每条 `references` 记录含 `reference`（原稿完整书目）、`judgment`、`revision`；每条 citations 记录按结构化输入约定提供对应状态的证据。旧年限复核先依据实际内容重判，将年限、评级及历史结论保留在后台。正式 v3 数据调用 `node export.mjs rows.json result.xlsx`，旧数据重导显式传入 `--historical`；若未能直接解析 artifact-tool，将 `NODE_PATH` 指向工作区运行时的 node_modules。结果路径使用新文件名。
 
 核查引注体例可参照 [APA 官方引文清单](https://apastyle.apa.org/instructional-aids/in-text-citation-checklist.pdf)。核查证据归属可参照 [ICMJE 的 References 建议](https://www.icmje.org/recommendations/browse/manuscript-preparation/preparing-for-submission.html)，其医学期刊适用范围与稿件自身格式要求分别处理。

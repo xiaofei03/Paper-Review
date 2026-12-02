@@ -46,8 +46,9 @@ for(const [label,mutate] of Object.entries({
  '推荐仅有全文没有匹配论断': d=>Object.assign(d.suggestions[0],{recommendation:'Lin',workIds:[d.works[0].workId]}),
 }))test(label,async()=>{const d=structuredClone(source);mutate(d);await assert.rejects(build(d,base))});
 test('理论支持合理保留及旧记录显式标识',async()=>{
- const d=structuredClone(source);d.citations[0].claimMatches[0].support='理论支持';
+ const d=structuredClone(source);d.citations[0].claimMatches[0].support=d.citations[0].reverseReview.assessments[0].support='理论支持';
  assert.equal((await build(d,base)).tables[0][0][4],'引用规范');
  delete d.reviewVersion;delete d.citations[0].claimMatches;
- assert.equal((await build(d,base)).reviewVersion,1);
+ await assert.rejects(build(d,base),/正式复核/);
+ assert.equal((await build(d,base,{historical:true})).mode,'historical');
 });

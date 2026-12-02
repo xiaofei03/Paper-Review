@@ -6,7 +6,7 @@ import {checkClaimReview} from '../scripts/evidence-quality.mjs';
 
 const cases = [
  ['Song 的二元分组与事件时间', 'The risk rises as the disclosure–capability gap widens.',
-  '研究比较二元组别及其公告前后收益，未估计随差距增大的斜率。','§3.2，式 1，第 5 页表 2','部分支持'],
+  '研究比较二元组别及其公告前后收益，未估计随差距增大的斜率。','§3.2，式 1，第 6 页表 2','部分支持'],
  ['Elhajjar 与 Itani 的概念框架', 'The authors propose that misleading claims may expose firms to penalties.',
   '作者讨论误导被发现后可能招致的监管反应，将其作为概念性后果。','第 7 页监管反应段；第 16 页结论','理论支持'],
  ['Song 的机制解释', 'Customer distrust was shown to cause lower sales.',
@@ -20,12 +20,19 @@ const cases = [
  ['Liu 与 Li 的银行借款测量', 'AI washing raises every form of external finance.',
   '因变量为银行借款增量除以期初资产，未测权益、债券及商业信用。','第 3 页表 1，第 5 页表 3','部分支持'],
 ];
-for(const [name,claim,evidence,locator,support] of cases){
+const aspects=[
+ ['比较轴','程度','组间差异'],['证据性质','理论命题','理论命题'],['机制','信任导致销售下滑','销售增长的组间差异'],
+ ['结果变量','产品创新','商标及产品专利'],['研究对象','投资者获得公司计划信息','公开年报及其市场估值'],
+ ['研究对象','公司对外传播技术形象','年报中的形象管理叙事'],['结果变量','全部外部融资渠道','新增银行借款比率']
+];
+for(const [i,[name,claim,evidence,locator,support]] of cases.entries()){
  test(name,()=>{
   const limited=['部分支持','不支持'].includes(support);
   const judgment=limited?'需要修改':'引用规范';
-  const row={judgment,claimMatches:[{claim,evidence,locator,support}],
-    reverseReview:{decision:judgment,challenge:claim,reason:evidence}};
+  const [aspect,asserted,observed]=aspects[i];
+  const comparison={sourceRelation:evidence,scope:observed,reason:evidence,dimensions:[{aspect,claim:asserted,source:observed,impact:limited?'实质差异':'一致',explanation:evidence}]};
+  const row={judgment,claimMatches:[{claim,evidence,locator,support,comparison}],
+    reverseReview:{executor:"校准案例复核者",mode:"独立轮次",disputed:false,assessments:[{claim,evidence,locator,support}],decision:judgment,challenge:claim,reason:evidence}};
   const work={status:'已充分阅读',sections:[]};
   assert.doesNotThrow(()=>checkClaimReview(row,work));
   if(limited) assert.throws(()=>checkClaimReview({...row,judgment:'引用规范',

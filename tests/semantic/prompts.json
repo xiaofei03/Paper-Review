@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "s1": "10.1016/j.frl.2026.109684",
+    "s2": "10.1007/s13162-025-00323-y",
+    "s3": "10.1016/j.frl.2026.109884",
+    "s4": "10.1016/j.jfineco.2023.103745",
+    "s5": "10.1016/j.irfa.2025.104378",
+    "s6": "10.1016/j.accinf.2025.100757"
+  },
+  "cases": [
+    {"id":"A","sources":["s2","s1"],"sentence":"As the gap between AI disclosure and actual capability widens, firms risk losing stakeholder support and incurring penalties for misleading disclosures (Elhajjar & Itani; Song et al.)."},
+    {"id":"B","sources":["s2"],"sentence":"Drawing on Elhajjar and Itani’s discussion of discovery and trust, we propose that especially large discrepancies could undermine support."},
+    {"id":"C","sources":["s1"],"sentence":"Song et al. show that customer distrust caused the subsequent sales decline."},
+    {"id":"D","sources":["s3"],"sentence":"AI washing is positively associated with new bank borrowing relative to assets (Liu & Li)."},
+    {"id":"E","sources":["s3"],"sentence":"Liu and Li establish that AI washing increases firms’ access to every form of external financing."},
+    {"id":"F","sources":["s2","s1"],"sentence":"Prior work conceptualizes the risks of misleading claims (Elhajjar & Itani) and documents weaker subsequent sales growth among overclaiming firms (Song et al.)."},
+    {"id":"G","sources":["s2"],"sentence":"Elhajjar and Itani empirically establish that fines rise with the size of firms’ exaggeration."},
+    {"id":"H","sources":["s4"],"sentence":"In their sample of US firms, greater AI investment was associated with more product innovation (Babina et al.)."},
+    {"id":"I","sources":["s5","s6"],"sentence":"AI disclosures can communicate firms’ technology plans to outside audiences (Basnet et al.; Elsayed)."},
+    {"id":"J","sources":["s6"],"sentence":"Elsayed demonstrates that readers trusted FTSE100 companies more because those companies disclosed more AI initiatives."},
+    {"id":"K","sources":["s5"],"sentence":"Basnet et al. verify that every detailed AI plan described in a 10-K was implemented in full."}
+  ]
+}
