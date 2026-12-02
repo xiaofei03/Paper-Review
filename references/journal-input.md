@@ -1,5 +1,7 @@
 # 复核数据与决策
 
+默认 HTML 输入在下述字段上扩展 report 与 works；详见[本地全文与报告输入](literature-analysis.md)。工作表说明适用于 Excel 导出。
+
 保留原有四个数组及字段。新审计在每条引文增加 audit 对象；期刊以 journalId 对应顶层 journals[].id。重复引用共享期刊记录，各自填写 audit、原文、supported 和 locator。新建工作簿保留原五张表；期刊记录附在末尾，既不进入分类计数，也不改变饼图。非期刊用 nonJournalReason 代替 journalId。仅迁移显示时，已审旧行可用 journalId 关联新核评级并保存原 audit 证据。旧式 journalRating 与无评级输入保留原 judgment；缺失信息不补造。旧 Excel 内曾被评级覆盖的判断需回读证据及人工确认记录，再按现行标准复审。
 
 - audit.workId 为 DOI 或经核实的题名、作者、年份组合；version 标明印刷年、线上日期和实际阅读版本，身份核实来源放入 locator。authenticity 为 已核实／待核实／错误，match 为 直接支持／部分支持／不支持／证据不足，style 为 合规／错误／待核实。已明确为作者推论或限定条件已写清的，只评来源实际承担的前提。

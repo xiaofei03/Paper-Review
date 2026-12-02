@@ -19,6 +19,7 @@ if (!Array.isArray(citations) || !Array.isArray(references)) {
   throw new Error("请在输入 JSON 中提供 citations 和 references 数组；references 须按顺序包含原稿全部书目。");
 }
 
+const htmlModel=payload.works ? await (await import("./generate-report.mjs")).build(payload, dirname(input)) : null;
 const journals = journalIndex(payload.journals);
 const rows = citations.map(row => reviewRow(row, journals));
 if (rows.some(row => row.source?.trim() === "此处缺引")) {
@@ -29,8 +30,14 @@ const summary = workbook.worksheets.add("复核概览");
 const sheet = workbook.worksheets.add("引用复核");
 const referenceSheet = workbook.worksheets.add("参考文献格式复核");
 const values = [citationHeaders, ...rows.map((row, i) => citationCells(row, i + 1, journals))];
+if(htmlModel){
+  values[0]=htmlModel.headers[0];
+  const works=new Map(htmlModel.works.map(w=>[w.id,w]));
+  htmlModel.tables[0].forEach((r,i)=>{const w=works.get(r[6]);values[i+1].push([w.status,w.reason,...w.sections.map(s=>[s.heading,s.text,s.locator].join("\n"))].filter(Boolean).join("\n"));});
+}
 const categories = ["引用规范", "需要修改", "人工复核"];
 const widths = [60, 220, 445, 265, 118, 575];
+if(htmlModel) widths.push(620);
 function linesNeeded(value, width) {
   // Reserve space for word wrapping and differences in Excel font metrics.
   const capacity = (width - 16) * 0.86;
@@ -63,7 +70,7 @@ center(used);
 used.format.borders = { preset: "all", style: "thin", color: "#C9D5DC" };
 if (rows.length) sheet.getRangeByIndexes(1,5,rows.length,1).format.horizontalAlignment = "left";
 widths.forEach((w, j) => { sheet.getRangeByIndexes(0,j,values.length,1).format.columnWidthPx = w; });
-heading(sheet.getRange("A1:F1"));
+heading(sheet.getRange(htmlModel?"A1:G1":"A1:F1"));
 const fills = ["#DCEFE3", "#FCE3C9", "#DDE8F9"];
 for (let i = 1; i < values.length; i++) {
   const count = Math.max(...values[i].map((v, j) => linesNeeded(v, widths[j])));

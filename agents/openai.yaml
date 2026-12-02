@@ -1,4 +1,4 @@
 interface:
   display_name: "论文复核"
   short_description: "逐次核实引文与书目，严格判定补引，复核版面与书写，独立核查期刊身份与评级"
-  default_prompt: "用 $paper-review 复核当前稿件，按稿件和位置核查引文、书目、补引建议及格式排版与书写问题，交付复核工作簿及适用的期刊评级库。"
+  default_prompt: "用 $paper-review 复核当前稿件，按稿件和位置核查引文、书目、补引建议及格式排版与书写问题，基于本地已充分阅读的 PDF 生成逐篇研究详解，缺件标记，交付六页单文件 HTML 报告。"

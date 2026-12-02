@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>论文综合复核报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#192e32;font:16px/1.65 system-ui,sans-serif}aside{position:fixed;inset:0 auto 0 0;width:205px;background:#163d41;color:white;padding:30px 16px}aside strong{display:block;margin:0 8px 24px}button,input,select{font:inherit;border:1px solid #aababb;border-radius:5px;padding:5px 10px;background:white;color:inherit}button{cursor:pointer}nav button{display:block;width:100%;background:transparent;text-align:left;border:0;margin:4px 0}nav button[aria-current=true]{background:#326369}main{margin-left:205px;padding:28px clamp(14px,3vw,48px);max-width:1600px}h1,h2,h3{line-height:1.35}header{border-bottom:1px solid #cad3cf}article,details,.block{padding:17px 22px;background:white;border:1px solid #d2dcd7;border-radius:7px;margin:12px 0}p,dd{white-space:pre-wrap;overflow-wrap:anywhere}dt,summary{font-weight:650}dt{color:#426366;margin-top:9px}dd{margin:2px 0}summary{cursor:pointer}label{display:inline-grid;margin:4px 9px 4px 0;color:#426366}input,select{max-width:100%}.charts{display:flex;gap:16px;flex-wrap:wrap}.charts article{flex:1;min-width:min(270px,100%)}.pie{width:84px;height:84px;border-radius:100%;float:right}dialog{width:min(760px,92vw);max-height:85vh;border:1px solid #97aaa7;border-radius:8px;padding:24px;color:inherit}dialog::backdrop{background:#18363780}dialog button{float:right}a{color:#066469}button:focus-visible,summary:focus-visible{outline:3px solid #ce811c}
+@media(max-width:720px){aside{position:static;width:auto;padding:12px}aside strong{margin:0}nav{display:flex;flex-wrap:wrap}nav button{width:auto}main{margin:0;padding:15px}.pie{float:none}}
+</style><aside><strong>论文综合复核</strong><nav aria-label="报告页面"></nav></aside><main><header><h1></h1><p id="metadata"></p></header><section id="page"></section></main><dialog><button id="close">关闭</button><div id="detail"></div></dialog>
+<script id="data" type="application/json">__REVIEW_JSON__</script><script>
+'use strict';
+const $=s=>document.querySelector(s),page=$('#page'),dlg=$('dialog');
+function el(parent,tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e}
+function button(p,t,fn){const b=el(p,'button',t);b.onclick=fn;return b}
+function start(d){
+const names=['复核概览',...d.titles],works=new Map(d.works.map(w=>[w.id,w])),nav=$('nav'),colors=['#61a998','#dc9757','#83a7c3'];
+$('h1').textContent=d.report.title;$('#metadata').textContent=d.report.date+'　'+d.report.scope;
+function detail(id){const w=works.get(id),box=$('#detail');box.replaceChildren();el(box,'h2',w.title);el(box,'p',[w.status,w.version,w.identity,w.readCoverage,w.reason].filter(Boolean).join(' · '));
+if(w.url){const a=el(box,'a','原始来源');a.href=w.url;a.target='_blank';a.rel='noopener noreferrer'}
+for(const s of w.sections){el(box,'h3',s.heading);el(box,'p',s.text);el(box,'small',s.locator)}dlg.showModal()}
+$('#close').onclick=()=>dlg.close();
+function overview(){
+const charts=el(page,'div');charts.className='charts';
+for(const [k,idx,labels] of [[0,4,['引用规范','需要修改','人工复核']],[1,2,['格式规范','需要修改','人工复核']]]){
+ const a=el(charts,'article'),rows=d.tables[k];el(a,'h3',names[k+1]+' · '+rows.length);
+ const pie=el(a,'div');pie.className='pie';let sum=0;
+ const stops=labels.map((label,i)=>{const n=rows.filter(r=>r[idx]===label).length,pct=rows.length?n/rows.length*100:0,from=sum;sum+=pct;
+ button(el(a,'p'),label+'　'+n+'　'+pct.toFixed(1)+'%',()=>show(k+1,label));return colors[i]+' '+from+'% '+sum+'%'});pie.style.background=rows.length?'conic-gradient('+stops.join(',')+')':'#ddd';
+}
+el(page,'h3','独立文献 · '+works.size);el(page,'p',['已充分阅读','缺本地全文','全文不可用','待充分阅读'].map(v=>v+' '+d.works.filter(w=>w.status===v).length).join('　'));
+d.coverage.forEach((v,i)=>button(el(page,'p'),names[i+1]+' · '+d.tables[i].length+' 条　'+v,()=>show(i+1)));
+}
+function edit(row){
+ const old=row[4],box=$('#detail');box.replaceChildren();el(box,'h2','人工复核 · '+row[0]);
+ const sel=el(el(box,'label','规范性判断'),'select');for(const v of ['引用规范','需要修改','人工复核'])el(sel,'option',v);sel.value=old;
+ const note=el(el(box,'label','完整核查证据与处理建议'),'textarea');note.rows=10;note.cols=55;note.value=row[5];
+ button(box,'应用到本报告',()=>{
+ if(!note.value.trim()||(sel.value!==old&&note.value===row[5])){note.setCustomValidity('改判时请同步更新证据');note.reportValidity();return}
+ (d.decisions??=[]).push({record:row[0],before:old,priorEvidence:row[5],after:sel.value,date:new Date().toISOString(),evidence:note.value.trim()});
+ row[4]=sel.value;row[5]=note.value.trim();dlg.close();show(1);
+ });note.oninput=()=>note.setCustomValidity('');dlg.showModal()
+}
+function save(){
+ const root=document.documentElement.cloneNode(true);root.querySelector('#data').textContent=JSON.stringify(d).replaceAll('<','\\u003c');
+ for(const q of ['nav','#page','#detail'])root.querySelector(q).replaceChildren();
+ root.querySelector('dialog').removeAttribute('open');const url=URL.createObjectURL(new Blob(['<!doctype html>'+root.outerHTML],{type:'text/html;charset=utf-8'}));
+ const a=el(document.body,'a');a.href=url;a.download='论文综合复核报告-人工复核.html';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+function show(n,initial=''){
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===n));page.replaceChildren();el(page,'h2',names[n]);if(!n){overview();return}
+const k=n-1,rows=d.tables[k],heads=d.headers[k];el(page,'p',d.coverage[k]);
+const controls=el(page,'div'),q=el(el(controls,'label','搜索'),'input');q.type='search';
+const idx=[4,2,3,2,4][k],get=r=>k===2?r[idx].slice(0,2):r[idx];
+const filter=el(el(controls,'label',heads[idx]),'select');el(filter,'option','全部').value='';
+for(const val of new Set(rows.map(get)))el(filter,'option',val);filter.value=initial;
+if(!k&&d.decisions?.length)button(controls,'保存已复核报告',save);
+let location;
+if(!k){location=el(el(controls,'label','引用位置'),'select');el(location,'option','全部').value='';for(const v of new Set(rows.map(r=>r[1])))el(location,'option',v)}
+const result=el(page,'div');let limit=50;
+function draw(){result.replaceChildren();const search=q.value.toLowerCase(),matches=rows.filter(r=>{
+ const title=k?'':works.get(r[6]).title;return (!filter.value||filter.value===get(r))&&(!location?.value||location.value===r[1])&&(r.join(' ')+title).toLowerCase().includes(search)});
+ el(result,'p',matches.length+' 条记录');if(!matches.length)el(result,'p',rows.length?'没有符合筛选条件的记录。':'本页没有记录。检查状态见上方。');
+ for(const r of matches.slice(0,limit)){const a=el(result,'article');el(a,'strong',r[0]+'　'+r[1]);const dl=el(a,'dl');for(let i=2;i<r.length;i++){el(dl,'dt',heads[i]);const dd=el(dl,'dd');if(!k&&i===6)button(dd,works.get(r[i]).status+' · 查看详解',()=>detail(r[i]));else dd.textContent=r[i]}
+ if(!k){
+ const audit=d.audit?.[r[0]-1],history=(d.decisions||[]).filter(v=>v.record===r[0]);
+ if(audit||history.length){const info=el(a,'details');el(info,'summary','审核记录');el(info,'p',JSON.stringify({audit,history},null,2))}
+ if(works.get(r[6]).status==='已充分阅读')button(a,'人工复核',()=>edit(r));
+ }}
+ if(matches.length>limit)button(result,'显示更多',()=>{limit+=50;draw()})}
+function reset(){limit=50;draw()}q.oninput=reset;filter.onchange=reset;if(location)location.onchange=reset;draw()}
+names.forEach((v,i)=>button(nav,v,()=>show(i)));show(0)}
+try{start(JSON.parse($('#data').textContent))}catch(e){page.textContent='报告数据不可读取：'+e.message}
+</script></html>
