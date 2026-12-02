@@ -33,3 +33,21 @@ test('安全嵌入及空清单',async()=>{
  const m=JSON.parse(html.match(/id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(m.report.title,d.report.title);assert.deepEqual(m.tables.map(t=>t.length),[0,0,0,0,0]);
 });
+
+for(const [label,mutate] of Object.entries({
+ '稿件位置伪装成研究模块': d=>d.works[0].sections[0].heading='主稿 · Introduction · ¶8 · 第1句',
+ '关键词代替全文定位': d=>d.works[0].sections.forEach(s=>s.locator='本地 PDF 第 2 页，可检索 “product innovation”'),
+ '无效研究类型绕过门槛': d=>d.works[0].studyType='新类型',
+ '未说明研究方法': d=>d.works[0].sections=d.works[0].sections.filter(s=>s.kind!=='method'),
+ '核查依据复制带前缀的核心内容': d=>d.citations[0].evidence.support='对应本处原句的依据：'+d.citations[0].core,
+ '伪称局部阅读为精读': d=>d.works[0].readCoverage='已核与所引论断有关的理论、方法或结果段；PDF 共26页。',
+ '论断仅部分支持仍判规范': d=>d.citations[0].claimMatches[0].support='部分支持',
+ '缺反向审查': d=>delete d.citations[0].reverseReview,
+ '推荐仅有全文没有匹配论断': d=>Object.assign(d.suggestions[0],{recommendation:'Lin',workIds:[d.works[0].workId]}),
+}))test(label,async()=>{const d=structuredClone(source);mutate(d);await assert.rejects(build(d,base))});
+test('理论支持合理保留及旧记录显式标识',async()=>{
+ const d=structuredClone(source);d.citations[0].claimMatches[0].support='理论支持';
+ assert.equal((await build(d,base)).tables[0][0][4],'引用规范');
+ delete d.reviewVersion;delete d.citations[0].claimMatches;
+ assert.equal((await build(d,base)).reviewVersion,1);
+});

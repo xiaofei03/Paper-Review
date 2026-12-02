@@ -16,7 +16,7 @@ description: 对全文或指定章节进行论文复核，逐次核实引文与�
 | 阶段 | 当前任务 | 执行规则 |
 |---|---|---|
 | 0 | 固定稿件范围、版本与原稿索引 | [初始化](references/initialization.md) |
-| 1 | 逐次引文与独立文献详解 | [引用复核](references/citation-review.md)、[全文门槛](references/literature-analysis.md)、[数据约定](references/journal-input.md) |
+| 1 | 身份核验、独立精读、研究详解、分句拆解、逐项匹配、初判、独立反审、实质验收 | [精读、分工与反审](references/evidence-matching.md)、[引用复核](references/citation-review.md)、[全文门槛](references/literature-analysis.md)、[数据约定](references/journal-input.md) |
 | 2 | 每条书目及双向匹配 | [引文格式](references/reference-format.md) |
 | 3 | 逐段扫描至独立遗漏复查，共五轮 | [文献补引](references/citation-supplement.md) |
 | 4 | 逐句语言至逐页视觉，共五轮 | [文稿校审](references/manuscript-review.md) |

@@ -73,8 +73,8 @@ export function reviewRow(row, journals) {
 }
 export function ratingRows(index) {
   return [...index.values()].flatMap(j=>j.ratings.map(r=>({
-    journal:[j.id,j.title,j.identifiers,j.publisher].join('｜'),identity:[j.identityEvidence,j.history].join('｜'),
-    system:[r.system,r.edition,r.period].join('｜'),result:[r.status,r.value,r.category].filter(Boolean).join('｜'),
+    journal:[...new Set([j.id,j.title,j.identifiers,j.publisher])].join('｜'),identity:[j.identityEvidence,j.history].join('｜'),
+    system:[...new Set([r.system,r.edition,r.period])].join('｜'),result:[r.status,r.value,r.category].filter(Boolean).join('｜'),
     evidence:[r.sourceType,r.source,r.match,r.evidence,r.checked].filter(Boolean).join('｜'),
     quality:j.quality+'｜'+j.qualityReason
   })));

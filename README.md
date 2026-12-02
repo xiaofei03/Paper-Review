@@ -109,3 +109,7 @@ node scripts/export.mjs examples/demo.json demo-review.xlsx
 各字段的完整示例见 [demo.json](examples/demo.json)。技能入口和详细判断标准在 [SKILL.md](SKILL.md)，导出实现位于 [scripts/export.mjs](scripts/export.mjs)。
 
 [本次修改说明及逐项回归结果](docs/journal-audit-regression.md) · [期刊核查规则](references/journal-audit.md) · [结构化输入约定](references/journal-input.md)
+
+## 精读与反向审查
+
+新任务先建立独立文献详解，再拆解稿件论断、逐项匹配证据并独立反审。可查看[八步执行规则](references/evidence-matching.md)、[真实报告诊断及三篇刊版回测](docs/report-diagnosis.md)和[程度效应、时间效应与概念研究回归案例](docs/evidence-regression.md)。教学 HTML 展示 v2 字段，真实文献案例另列其实际来源与页表定位。

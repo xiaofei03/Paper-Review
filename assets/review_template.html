@@ -24,15 +24,15 @@ let current=0;
 function toggle(compact){document.body.classList.toggle('compact',compact);$('#toggle').textContent=compact?'展开':'折叠导航';$('#toggle').setAttribute('aria-expanded',String(!compact))}
 toggle(innerWidth<=740);$('#toggle').onclick=()=>toggle(!document.body.classList.contains('compact'));
 function field(parent,title,value){const dl=el(parent,'dl');dl.className='field';el(dl,'dt',title);el(dl,'dd',value);return dl}
-function badge(parent,text){const b=el(parent,'span',text);b.className='tag '+(['引用规范','格式规范','已充分阅读'].includes(text)?'good':['需要修改','P1','P2'].includes(text)?'warn':'');return b}
+function badge(parent,text){const b=el(parent,'span',text);b.className='tag '+(['引用规范','格式规范','已充分阅读','已完成全文精读'].includes(text)?'good':['需要修改','P1','P2'].includes(text)?'warn':'');return b}
 function panel(parent,title){const a=el(parent,'article');a.className='panel';el(a,'h3',title);return a}
 
-function detail(id,source){$('#drawer-title').textContent='文献研究详解';const w=works.get(id),box=$('#detail');box.replaceChildren();el(box,'h2',w.title);badge(box,w.status);el(box,'p',[source,w.version,w.identity,w.readCoverage,w.reason].filter(Boolean).join(' · '));
+function detail(id,source){$('#drawer-title').textContent='文献研究详解';const w=works.get(id),box=$('#detail');box.replaceChildren();el(box,'h2',w.title);badge(box,w.readingStatus||'历史阅读记录：'+w.status);el(box,'p',[w.availability,w.studyType,w.version,w.identity,w.readCoverage,w.reason].filter(Boolean).join(' · '));
 if(w.url){const a=el(box,'a','原始来源');a.href=w.url;a.target='_blank';a.rel='noopener noreferrer'}
 for(const s of w.sections){el(box,'h3',s.heading);el(box,'p',s.text);el(box,'small',s.locator)}dlg.showModal();dlg.scrollTop=0}
 $('#close').onclick=()=>dlg.close();
 function overview(){
-el(page,'p',d.report.scope).className='sub';
+el(page,'p',d.report.scope).className='sub';if(d.reviewVersion!==2)el(page,'p','历史报告重导，阅读状态与引文判断沿用原记录，尚待按精读与反审流程核验。').className='sub';
 const band=el(page,'div');band.className='band';
 for(const [label,count] of [['引用次数',d.tables[0].length],['独立文献',works.size],['引文需要修改',d.tables[0].filter(r=>r[4]==='需要修改').length],['书目需要修改',d.tables[1].filter(r=>r[2]==='需要修改').length]]){
  const metric=el(band,'div');metric.className='metric';el(metric,'b',count);el(metric,'span',label)}
@@ -44,7 +44,8 @@ for(const [k,idx,labels] of [[0,4,['引用规范','需要修改','人工复核']
  const b=button(legend,'',()=>show(k+1,label)),dot=el(b,'i');dot.className='dot';dot.style.background=colors[i];el(b,'span',label);el(b,'b',count);el(b,'small',pct.toFixed(1)+'%');return colors[i]+' '+from+'% '+sum+'%'});
  pie.style.background=rows.length?'conic-gradient('+stops.join(',')+')':'var(--line)'}
 const lower=el(page,'div');lower.className='lower';const docs=panel(lower,'本地全文与研究详解'),progress=el(docs,'progress');progress.className='progress';progress.max=works.size||1;progress.value=d.works.filter(w=>w.status==='已充分阅读').length;progress.setAttribute('aria-label','研究详解完成数');
-for(const v of ['已充分阅读','缺本地全文','全文不可用','待充分阅读']){const line=el(docs,'div');line.className='statusline';el(line,'span',v);el(line,'b',d.works.filter(w=>w.status===v).length)}
+const progressLabels=d.reviewVersion===2?['已完成全文精读','已阅读相关章节','仅获取部分正文','仅获取摘要','尚未获取可靠原文','存在阅读限制']:['已充分阅读','缺本地全文','全文不可用','待充分阅读'];
+for(const v of progressLabels){const line=el(docs,'div');line.className='statusline';el(line,'span',v);el(line,'b',d.works.filter(w=>(d.reviewVersion===2?w.readingStatus:w.status)===v).length)}
 const modules=panel(lower,'各模块核查范围');d.coverage.forEach((v,i)=>{const b=button(modules,'',()=>show(i+1));b.className='module';el(b,'span',names[i+1]);el(b,'small',v);el(b,'b',d.tables[i].length)})}
 function edit(row){
  $('#drawer-title').textContent='人工复核';const old=row[4],box=$('#detail');box.replaceChildren();el(box,'h2','人工复核 · '+row[0]);
@@ -82,10 +83,16 @@ function show(n,initial){
  const a=el(result,'article');a.className='record';const h=el(a,'div');h.className='rowhead';el(h,'b','#'+r[0]);el(h,'span',r[1]);badge(h,get(r));
  if(!k){
  el(a,'blockquote',r[2]);const author=r[3].split('\n')[0];el(a,'span',author).className='source';
- const evidence=fold(a,r[0]+'e','核心内容与核查证据');field(evidence,heads[3],r[3]);field(evidence,heads[5],r[5]);
+ const evidence=fold(a,r[0]+'e','核心内容与核查证据');field(evidence,heads[3],r[3].split('\n').slice(1).join('\n'));field(evidence,heads[5],r[5]);
  const audit=d.audit?.[r[0]-1],history=(d.decisions||[]).filter(v=>v.record===r[0]);
- if(audit||history.length){const f=fold(evidence,r[0]+'a','审核记录');el(f,'p',JSON.stringify({audit,history},null,2))}
- const actions=el(a,'div');actions.className='actions';button(actions,works.get(r[6]).status+' · 查看详解',()=>detail(r[6],author));
+ const review=d.claimReviews?.[r[0]-1];
+ if(audit||review?.matches||history.length){const f=fold(evidence,r[0]+'a','审核记录');
+ for(const m of review?.matches||[]){field(f,'待核分句',m.claim);field(f,m.support,m.evidence);field(f,'证据定位',m.locator)}
+ if(review?.reverse){field(f,'反向核查',review.reverse.challenge);field(f,'复审结论 · '+review.reverse.decision,review.reverse.reason)}
+ for(const [key,label] of [['version','原文版本'],['use','引用用途'],['integrityEvidence','出版记录'],['exemption','适用豁免']])if(typeof audit?.[key]==='string')field(f,label,audit[key]);
+ for(const h of history){field(f,'人工处理 · '+h.date,h.before+' → '+h.after);field(f,'更新依据',h.evidence)}}
+
+ const actions=el(a,'div');actions.className='actions';button(actions,(works.get(r[6]).readingStatus||works.get(r[6]).status)+' · 查看详解',()=>detail(r[6],author));
  if(works.get(r[6]).status==='已充分阅读')button(actions,'人工复核',()=>edit(r));
  const cp=button(actions,'复制原文',async()=>{try{await navigator.clipboard.writeText(r[2]);cp.textContent='已复制'}catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(a.querySelector('blockquote'));selection.removeAllRanges();selection.addRange(range);cp.textContent='已选中，可复制'}})
  }else if(k===2){

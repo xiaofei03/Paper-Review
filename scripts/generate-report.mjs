@@ -1,3 +1,4 @@
+import {checkDossier,checkClaimReview} from './evidence-quality.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -18,19 +19,8 @@ function key(value){
  const id=string(value,'workId').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\/|^doi:\s*/i,'');
  return id.startsWith('10.')?id.toLowerCase():id;
 }
-export async function build(data,base){
- for(const name of ['citations','references','suggestions','issues','journals','works'])
-  if(!Array.isArray(data[name])) throw Error('缺少数组 '+name);
- const report=data.report;
- for(const name of ['title','scope','date']) string(report?.[name],name);
- const oldTitles=['引用复核','参考文献格式复核','建议补引','格式排版与书写复核','期刊评级库'];
- const coverage=titles.map((title,i)=>string(report.coverage?.[title]??report.coverage?.[oldTitles[i]],title+'检查范围与完成状态'));
- const journals=journalIndex(data.journals), works=new Map();
- const candidates=data.candidateWorks??[];
- if(!Array.isArray(candidates)) throw Error('candidateWorks 必须为数组');
- for(const item of [...data.works,...candidates]){
+export async function validateWork(item,base,{strict=true}={}){
   const id=key(item.workId);
-  if(works.has(id)) throw Error('重复文献 '+id);
   const {title,status,sections=[],reason='',url=''}=item;
   string(title,'文献题名');
   if(!['已充分阅读','缺本地全文','全文不可用','待充分阅读'].includes(status)) throw Error('无效全文状态 '+id);
@@ -48,7 +38,25 @@ export async function build(data,base){
    string(reason,'待核原因');if(sections.length) throw Error('缺全文或未充分阅读时禁止撰写研究详解');
   }
   if(url&&!/^https?:\/\//i.test(url)) throw Error('无效文献链接');
-  works.set(id,{id,title,status,reason,url,version:item.version,readCoverage:item.readCoverage,identity:item.identity,sections});
+  if(strict) checkDossier(item);
+  return {id,title,status,reason,url,readingStatus:item.readingStatus,availability:item.availability,studyType:item.studyType,version:item.version,readCoverage:item.readCoverage,identity:item.identity,sections};
+}
+export async function build(data,base){
+ if(data.reviewVersion!=null && data.reviewVersion!==2) throw Error("未知复核协议版本");
+ const strict=data.reviewVersion===2;
+ for(const name of ['citations','references','suggestions','issues','journals','works'])
+  if(!Array.isArray(data[name])) throw Error('缺少数组 '+name);
+ const report=data.report;
+ for(const name of ['title','scope','date']) string(report?.[name],name);
+ const oldTitles=['引用复核','参考文献格式复核','建议补引','格式排版与书写复核','期刊评级库'];
+ const coverage=titles.map((title,i)=>string(report.coverage?.[title]??report.coverage?.[oldTitles[i]],title+'检查范围与完成状态'));
+ const journals=journalIndex(data.journals), works=new Map();
+ const candidates=data.candidateWorks??[];
+ if(!Array.isArray(candidates)) throw Error('candidateWorks 必须为数组');
+ for(const item of [...data.works,...candidates]){
+  const work=await validateWork(item,base,{strict});
+  if(works.has(work.id)) throw Error('重复文献 '+work.id);
+  works.set(work.id,work);
  }
  const citedIds=new Set(data.works.map(w=>key(w.workId)));
  function requireRead(id){
@@ -58,6 +66,15 @@ export async function build(data,base){
   if(row.recommendation!=='暂无合适文献'){
    if(!Array.isArray(row.workIds)||!row.workIds.length) throw Error('补引推荐须关联本地全文');
    row.workIds.forEach(requireRead);
+   if(strict){
+    const matches=row.sourceMatches;
+    const ids=new Set(row.workIds.map(key));
+    if(!Array.isArray(matches)||ids.size!==row.workIds.length||matches.length!==ids.size) throw Error('每篇推荐须有论断与证据匹配');
+    for(const m of matches){
+     if(!ids.delete(key(m.workId))||!['直接支持','理论支持','间接支持'].includes(m.support))throw Error('推荐来源与论断匹配不一致');
+     for(const n of ['claim','evidence','locator'])string(m[n],n);
+    }
+   }
   }
  }
  const used=new Set(), docCounts=new Map();
@@ -68,6 +85,7 @@ export async function build(data,base){
    if(row.judgment==='引用规范'||(row.judgment==='需要修改'&&row.audit?.style!=='错误'&&row.audit?.authenticity!=='错误')) throw Error('缺全文证据不能作内容判定 '+id);
    if(row.core!=='暂无法核实') throw Error('未充分阅读时核心内容须填暂无法核实');
   }
+  if(strict) checkClaimReview(row,work);
   if(row.audit?.replacement) requireRead(row.audit.replacement.workId);
   used.add(id);
   return [...citationCells(reviewRow(row,journals),i+1,journals),id];
@@ -84,7 +102,7 @@ export async function build(data,base){
  for(const issue of data.issues) if(!categories.includes(issue.category)) throw Error('未知问题类别 '+issue.category);
  const tables=[citations,refs,rows(data.suggestions,['location','original','basis','recommendation','evidence']),
  rows(data.issues,['location','category','observed','basis','correction']),rows(ratingRows(journals),['journal','identity','system','result','evidence','quality'])];
- return {report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
+ return {reviewVersion:strict?2:1,claimReviews:data.citations.map(r=>({matches:r.claimMatches,reverse:r.reverseReview})),report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
 }
 export async function generate(input,output){
  const model=await build(JSON.parse(await readFile(input,'utf8')),dirname(resolve(input)));

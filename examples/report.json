@@ -21,6 +21,19 @@
       "evidence": {
         "support": "支持 located passages more quickly 这一查找速度判断。",
         "locator": "模拟 PDF 第 4 页，Results 表 2，查找时间行 “time to locate the target passage”。"
+      },
+      "claimMatches": [
+        {
+          "claim": "Lin (2025) reports that readers who used headings located passages more quickly.",
+          "evidence": "有标题版平均用时 12 秒，普通版 18 秒。",
+          "locator": "第 4 页表 2",
+          "support": "直接支持"
+        }
+      ],
+      "reverseReview": {
+        "challenge": "是否把描述性均值解释为显著差异？",
+        "decision": "引用规范",
+        "reason": "原句只报告速度方向，没有声称统计显著。"
       }
     },
     {
@@ -46,6 +59,19 @@
         "locator": "模拟 PDF 第 3 页，Methods 定义 “time to locate the target passage”；第 4 页表 2 报告该任务用时。",
         "action": "如本段讨论记忆，删除该引文并为长期记忆另找直接证据。若讨论原实验，收窄为段落查找速度。",
         "wording": "Readers located passages more quickly when headings were present (Lin, 2025)."
+      },
+      "claimMatches": [
+        {
+          "claim": "Headings improve long-term recall (Lin, 2025).",
+          "evidence": "实验只计查找耗时，明确未测量记忆。",
+          "locator": "第 2 页 Question 与第 4 页表 2",
+          "support": "不支持"
+        }
+      ],
+      "reverseReview": {
+        "challenge": "有没有长期测量可以支持记忆主张？",
+        "decision": "需要修改",
+        "reason": "已回查研究问题、方法与表 2。其时间维度是完成单次任务所需时间。"
       }
     },
     {
@@ -70,6 +96,19 @@
       "evidence": {
         "support": "支持表注将本研究采用的定位任务归于 Park。",
         "locator": "模拟 PDF 第 2 页，Scoring 规定 “number of correctly located passages”。"
+      },
+      "claimMatches": [
+        {
+          "claim": "The task follows Park (2024).",
+          "evidence": "方法说明按正确定位的段落个数计分。",
+          "locator": "第 2 页 Scoring",
+          "support": "直接支持"
+        }
+      ],
+      "reverseReview": {
+        "challenge": "稿件是否声称该评分方法经过效度验证？",
+        "decision": "引用规范",
+        "reason": "表注仅归属计分方法，证据范围与用法一致。"
       }
     },
     {
@@ -84,6 +123,19 @@
         "checked": "仅有稿内书目",
         "missing": "全文及对应证据",
         "path": "待作者提供本地附件后核实。"
+      },
+      "claimMatches": [
+        {
+          "claim": "The missing source describes a follow-up study (Mo, 2025).",
+          "evidence": "仅有稿内书目，研究对象与随访结果均待核。",
+          "locator": "缺本地附件，无全文定位",
+          "support": "暂时无法核实"
+        }
+      ],
+      "reverseReview": {
+        "challenge": "题名能否独立确认随访设计？",
+        "decision": "人工复核",
+        "reason": "书目信息不能核对测量时点，应保留人工复核。"
       }
     }
   ],
@@ -201,34 +253,49 @@
         {
           "heading": "研究问题",
           "text": "标题是否影响定位段落的速度？",
-          "locator": "第 2 页"
+          "locator": "第 2 页",
+          "kind": "question"
+        },
+        {
+          "kind": "theory",
+          "heading": "研究逻辑",
+          "text": "作者将标题视为可能影响查找速度的版式差异。示例没有引入具名理论或提出记忆机制。",
+          "locator": "第 2 页 Question、第 3 页 Methods"
         },
         {
           "heading": "数据样本",
           "text": "两组各四名模拟读者。",
-          "locator": "第 3 页"
+          "locator": "第 3 页",
+          "kind": "material"
         },
         {
           "heading": "设计与方法",
           "text": "比较两种版式，记录定位任务耗时。",
-          "locator": "第 3 页"
+          "locator": "第 3 页",
+          "kind": "method"
         },
         {
           "heading": "主要研究内容",
           "text": "对照有标题和纯文本两组。",
-          "locator": "第 3 页"
+          "locator": "第 3 页",
+          "kind": "analysis"
         },
         {
           "heading": "主要发现",
           "text": "有标题组平均 12 秒，纯文本组 18 秒；仅报告描述性均值。",
-          "locator": "第 4 页表 2"
+          "locator": "第 4 页表 2",
+          "kind": "findings"
         },
         {
           "heading": "研究边界",
           "text": "没有测量延迟记忆，无法由速度推及回忆效果。",
-          "locator": "第 2、4 页"
+          "locator": "第 2、4 页",
+          "kind": "boundary"
         }
-      ]
+      ],
+      "studyType": "实验",
+      "availability": "完整本地PDF",
+      "readingStatus": "已完成全文精读"
     },
     {
       "workId": "Park (2024) · 虚构示例",
@@ -241,22 +308,42 @@
       "readCoverage": "第 1–2 页全篇",
       "sections": [
         {
+          "kind": "question",
+          "heading": "方法目的",
+          "text": "这份方法说明界定如何给段落定位任务评分。",
+          "locator": "第 1 页题名与第 2 页 Scoring"
+        },
+        {
+          "kind": "findings",
+          "heading": "方法产出",
+          "text": "产出为正确定位次数这一任务得分；文中没有施测后的组间比较或效度估计。",
+          "locator": "第 2 页 Scoring"
+        },
+        {
           "heading": "方法与用途",
           "text": "以正确定位的段落数计分。",
-          "locator": "第 2 页 Scoring"
+          "locator": "第 2 页 Scoring",
+          "kind": "method"
         },
         {
           "heading": "适用边界",
           "text": "方法说明未验证效度。",
-          "locator": "第 2 页"
+          "locator": "第 2 页",
+          "kind": "boundary"
         }
-      ]
+      ],
+      "studyType": "方法说明",
+      "availability": "完整本地PDF",
+      "readingStatus": "已完成全文精读"
     },
     {
       "workId": "demo:missing",
       "title": "缺件示例",
       "status": "缺本地全文",
-      "reason": "教学材料中未提供此来源的 PDF。"
+      "reason": "教学材料中未提供此来源的 PDF。",
+      "availability": "无可靠原文",
+      "readingStatus": "尚未获取可靠原文"
     }
-  ]
+  ],
+  "reviewVersion": 2
 }

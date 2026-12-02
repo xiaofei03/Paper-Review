@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sqlite3
 import tempfile
 import unittest
 
@@ -52,32 +53,59 @@ class Workflow(unittest.TestCase):
 
     def test_recovery(self):
         self.call("accept", "scan", ok=False)
-        self.call("accept", "citation", ok=False)
+        self.call("accept", "identity", ok=False)
         self.assertIn("需要补查", self.call("status"))
-        self.call("save", "citation", self.file({"records":{"0":{"note":"草稿"}}}))
-        self.call("interrupt", "citation", "测试恢复")
+        self.call("save", "identity", self.file({"records":{self.m["citations"][0]["workId"]:{"note":"草稿"}}}))
+        self.call("interrupt", "identity", "测试恢复")
         self.assertIn("因执行中断", self.call("status"))
-        self.assertEqual(json.loads(self.call("inspect"))["draft"]["records"]["0"]["note"], "草稿")
+        self.assertEqual(json.loads(self.call("inspect"))["draft"]["records"][self.m["citations"][0]["workId"]]["note"], "草稿")
         self.call("preview", ok=False)
 
     def test_reject_unknown_ids_and_stale_input(self):
-        self.call("save", "citation", self.file({"records":{"outside":{"note":"越界"}}}), ok=False)
+        self.call("save", "identity", self.file({"records":{"outside":{"note":"越界"}}}), ok=False)
         changed = self.root / "changed.json"
         changed.write_bytes(self.source.read_bytes())
         self.m["documents"][0]["path"] = str(changed)
         self.runner[-1] = self.root / "another"
         self.call("init", self.file(self.m))
         changed.write_text("changed")
-        self.call("save", "citation", self.file({"records":{}}), ok=False)
+        self.call("save", "identity", self.file({"records":{}}), ok=False)
         self.assertEqual(json.loads(self.call("inspect"))["draft"], {})
+
+    def test_upgrade(self):
+        db = self.root / "workflow.sqlite"
+        with sqlite3.connect(db) as conn:
+            old = json.loads(conn.execute("select data from checkpoint").fetchone()[0])
+            old.pop("version")
+            old["cursor"] = 1
+            old["done"] = dict(citation=dict(status="验收通过"))
+            conn.execute("update checkpoint set data=?", (json.dumps(old),))
+        self.call("accept", "identity", ok=False)
+        self.call("upgrade")
+        upgraded = json.loads(self.call("inspect"))
+        self.assertEqual(upgraded["cursor"], 0)
+        self.assertEqual(upgraded["history"][0]["legacy"], old)
 
     def test_delivery(self):
         d = self.data
         for w in d["works"]:
             if "pdf" in w:
                 w["pdf"] = str(self.source.parent / w["pdf"])
-        self.accept("citation", {str(i):dict(row=r) for i,r in enumerate(d["citations"])},
-                    journals=d["journals"], works=d["works"])
+        self.accept("identity", {w["workId"]:{f:w[f] for f in ["title","availability","pdf","sha256"] if f in w}
+                                 for w in d["works"]})
+        self.assertEqual(set(json.loads(self.call("packet","read"))), {"round","identities"})
+        self.accept("read", {w["workId"]:dict(readingStatus=w["readingStatus"], **(
+            dict(passages=[dict(locator=t["locator"],finding=t["text"]) for t in w["sections"]])
+            if w.get("sections") else dict(limit=w["reason"]))) for w in d["works"]})
+        self.accept("dossier", {w["workId"]:dict(work=w) for w in d["works"]})
+        self.accept("decompose", {str(i):dict(claims=[v["claim"] for v in r["claimMatches"]])
+                    for i,r in enumerate(d["citations"])})
+        self.accept("evidence", {str(i):dict(claimMatches=r["claimMatches"]) for i,r in enumerate(d["citations"])})
+        self.accept("citation", {str(i):dict(row=r) for i,r in enumerate(d["citations"])}, journals=d["journals"])
+        self.accept("reverse", {str(i):dict(reverseReview=r["reverseReview"],mode="独立轮次") for i,r in enumerate(d["citations"])})
+        row = d["suggestions"][0]
+        self.accept("academic", {str(i):dict(row=r, workCheck="教学研究设计已核", claimCheck="核过证据边界", gaps=[dict(claim="延迟回忆证据", need="延迟测量")] if i == 0 else [], disposition="缺件留待人工核实，错配建议收窄原句")
+                    for i,r in enumerate(d["citations"])})
         self.accept("format", {str(i):dict(row=dict(r, document=self.doc), links=["0"] if i==0 else [])
                                for i,r in enumerate(d["references"])})
         match = {str(i):dict(links=["0"] if i==0 else []) for i in range(len(d["citations"]))}
@@ -86,7 +114,9 @@ class Workflow(unittest.TestCase):
         self.accept("match", match)
         self.assertTrue(json.loads(self.call("inspect"))["history"])
         row = d["suggestions"][0]
-        self.accept("scan", {"p":dict(claims=[dict(id="q",location=row["location"],original=row["original"])])})
+        self.call("save","scan",self.file(dict(records={"p":dict(note="丢失转交项",claims=[])},accuracy="核对")))
+        self.call("accept","scan",ok=False)
+        self.accept("scan", {"p":dict(claims=[dict(id="q",sourceCitation="0",claim="延迟回忆证据",location=row["location"],original=row["original"])])})
         self.accept("decide", {"q":dict(decision="必须补引")})
         self.accept("search", {"q":dict(query="delayed recall")})
         self.accept("verify", {"q":dict(row=row, limit="本地证据不足")})
@@ -96,7 +126,7 @@ class Workflow(unittest.TestCase):
         self.call("save", "rescan", self.file(dict(records={"p":{"note":"清空", "newClaims":[]}}, accuracy="核对")))
         self.call("accept", "rescan", ok=False)
         self.call("reopen", "scan", "复查发现 q2")
-        self.accept("scan", {"p":dict(claims=[dict(id=k,location=row["location"],original=row["original"]) for k in ["q","q2"]])})
+        self.accept("scan", {"p":dict(claims=[dict(id=k,location=row["location"],original=row["original"], **(dict(sourceCitation="0",claim="延迟回忆证据") if k=="q" else {})) for k in ["q","q2"]])})
         self.accept("decide", {"q":dict(decision="必须补引"), "q2":dict(decision="已有支持")})
         self.accept("search", {"q":dict(query="delayed recall")})
         self.accept("verify", {"q":dict(row=row, limit="本地证据不足")})
