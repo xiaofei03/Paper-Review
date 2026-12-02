@@ -28,7 +28,7 @@ if (rows.some(row => row.source?.trim() === "此处缺引")) {
 const workbook = Workbook.create();
 const summary = workbook.worksheets.add("复核概览");
 const sheet = workbook.worksheets.add("引用复核");
-const referenceSheet = workbook.worksheets.add("参考文献格式复核");
+const referenceSheet = workbook.worksheets.add("引文格式");
 const values = [citationHeaders, ...rows.map((row, i) => citationCells(row, i + 1, journals))];
 if(htmlModel){
   values[0]=htmlModel.headers[0];
@@ -154,17 +154,17 @@ function addReviewSheet(name, records, headers, keys, columnWidths) {
   target.freezePanes.freezeRows(1);
 }
 const suggestions = payload.suggestions ?? [];
-if (!Array.isArray(suggestions)) throw new Error("建议补引的输入必须是数组。");
+if (!Array.isArray(suggestions)) throw new Error("文献补引的输入必须是数组。");
 for (const [index, row] of suggestions.entries()) {
   if (!/^P[12](?:$|[\s：:，、。（(])/u.test(row?.basis ?? "")) {
-    throw new Error(`建议补引第 ${index + 1} 条须复查分句，并以 P1 或 P2 开始补引理由；P3 不入表。`);
+    throw new Error(`文献补引第 ${index + 1} 条须复查分句，并以 P1 或 P2 开始补引理由；P3 不入表。`);
   }
 }
-addReviewSheet("建议补引", suggestions, ["稿件位置","论文原文","补引理由","推荐文献","引用证据及建议"],
+addReviewSheet("文献补引", suggestions, ["稿件位置","论文原文","补引理由","推荐文献","引用证据及建议"],
   ["location","original","basis","recommendation","evidence"], [60,220,390,350,410,575]);
-addReviewSheet("格式排版与书写复核", payload.issues ?? [], ["稿件位置","问题类别","论文原文","问题及判定依据","建议修正"],
+addReviewSheet("文稿校审", payload.issues ?? [], ["稿件位置","问题类别","论文原文","问题及判定依据","建议修正"],
   ["location","category","observed","basis","correction"], [60,220,170,360,460,370]);
-if (journals.size) addReviewSheet("期刊评级库", ratingRows(journals),
+if (journals.size) addReviewSheet("期刊评级", ratingRows(journals),
   ["期刊 ID 与身份","身份来源与沿革","体系、版本与时期","状态、等级及学科","来源、匹配与日期","内部质量与建议"],
   ["journal","identity","system","result","evidence","quality"],[60,310,380,220,220,480,330]);
 function addOverview({title, labels, records, sheetName, judgmentColumn, startColumn, columns}) {
@@ -200,7 +200,7 @@ function addOverview({title, labels, records, sheetName, judgmentColumn, startCo
   chart.legend.position = "bottom";
 }
 addOverview({title:"引用复核概览",labels:categories,records:rows,sheetName:"引用复核",judgmentColumn:"E",startColumn:0,columns:["A","B","C"]});
-addOverview({title:"参考文献复核概览",labels:referenceCategories,records:references,sheetName:"参考文献格式复核",judgmentColumn:"C",startColumn:4,columns:["E","F","G"]});
+addOverview({title:"参考文献复核概览",labels:referenceCategories,records:references,sheetName:"引文格式",judgmentColumn:"C",startColumn:4,columns:["E","F","G"]});
 summary.getRange("D1").format.columnWidthPx = 24;
 
 const note = summary.getRange("A7:G7");

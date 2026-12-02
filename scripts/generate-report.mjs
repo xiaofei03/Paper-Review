@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {citationCells,citationHeaders} from './citation-display.mjs';
 import {reviewRow,journalIndex,ratingRows} from './journal-audit.mjs';
 
-const titles=['引用复核','参考文献格式复核','建议补引','格式排版与书写复核','期刊评级库'];
+const titles=['引用复核','引文格式','文献补引','文稿校审','期刊评级'];
 const headers=[[...citationHeaders,'文献研究详解'],['序号','参考文献','规范性判断','修改建议'],
  ['序号','稿件位置','论文原文','补引理由','推荐文献','引用证据及建议'],
  ['序号','稿件位置','问题类别','论文原文','问题及判定依据','建议修正'],
@@ -23,7 +23,8 @@ export async function build(data,base){
   if(!Array.isArray(data[name])) throw Error('缺少数组 '+name);
  const report=data.report;
  for(const name of ['title','scope','date']) string(report?.[name],name);
- const coverage=titles.map(title=>string(report.coverage?.[title],title+'检查范围与完成状态'));
+ const oldTitles=['引用复核','参考文献格式复核','建议补引','格式排版与书写复核','期刊评级库'];
+ const coverage=titles.map((title,i)=>string(report.coverage?.[title]??report.coverage?.[oldTitles[i]],title+'检查范围与完成状态'));
  const journals=journalIndex(data.journals), works=new Map();
  const candidates=data.candidateWorks??[];
  if(!Array.isArray(candidates)) throw Error('candidateWorks 必须为数组');
@@ -83,7 +84,7 @@ export async function build(data,base){
  for(const issue of data.issues) if(!categories.includes(issue.category)) throw Error('未知问题类别 '+issue.category);
  const tables=[citations,refs,rows(data.suggestions,['location','original','basis','recommendation','evidence']),
  rows(data.issues,['location','category','observed','basis','correction']),rows(ratingRows(journals),['journal','identity','system','result','evidence','quality'])];
- return {report,titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
+ return {report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
 }
 export async function generate(input,output){
  const model=await build(JSON.parse(await readFile(input,'utf8')),dirname(resolve(input)));
