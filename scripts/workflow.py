@@ -207,6 +207,8 @@ def run(s, action, args, folder):
     if action == "reopen":
         target = [r[1] for r in ROUNDS].index(args[0])
         require(target <= pos and words(args[1]), "只能回到当前或已验收轮次，须给理由")
+        if s.get("missed"):
+            require(target <= [r[1] for r in ROUNDS].index("scan"), "遗漏论断须从 scan 重验")
         removed = {n: s["done"].pop(n) for _, n, _ in ROUNDS[target:] if n in s["done"]}
         s["history"].append(dict(reason=args[1], removed=removed, draft=s["draft"], cursor=pos))
         s.update(cursor=target, draft=dict(removed.get(args[0], {})), status="需要补查")
@@ -227,6 +229,13 @@ def run(s, action, args, folder):
         draft = s["draft"]
         keys = expected(s, group)
         require(isinstance(batch["records"], dict) and batch["records"].keys() <= set(keys), "越界或未知对象")
+        if name == "rescan":
+            for paragraph, record in batch["records"].items():
+                for claim in record.get("newClaims", []):
+                    require(words(claim), "新候选须填写稳定论断 ID")
+                    ids = s.setdefault("missed", {}).setdefault(paragraph, [])
+                    if claim not in ids:
+                        ids.append(claim)
         draft.setdefault("records", {}).update(batch["records"])
         if "extra" in batch:
             draft["extra"] = batch["extra"]
@@ -248,6 +257,11 @@ def run(s, action, args, folder):
             require("journals" in d.get("extra", {}), "须显式核清期刊目录")
         if name == "scan":
             expected(s, "claims")
+            for paragraph, missing in s.get("missed", {}).items():
+                require(set(missing) <= index(d["records"][paragraph]["claims"]).keys(), "遗漏论断尚未补入对应段落")
+            s.pop("missed", None)
+        if name == "rescan":
+            require(not s.get("missed"), "已发现遗漏，须 reopen scan 逐项重验")
         if name == "match":
             forward = {(c, r) for c, record in d["records"].items() for r in record["links"]}
             reverse = {(c, r) for r, record in s["done"]["format"]["records"].items() for c in record["links"]}

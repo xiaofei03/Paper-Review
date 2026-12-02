@@ -93,6 +93,13 @@ class Workflow(unittest.TestCase):
         self.call("save", "rescan", self.file(dict(records={"p":{"note":"发现遗漏", "newClaims":["q2"]}}, accuracy="核对")))
         self.call("accept", "rescan", ok=False)
         self.assertIn("需要补查", self.call("status"))
+        self.call("save", "rescan", self.file(dict(records={"p":{"note":"清空", "newClaims":[]}}, accuracy="核对")))
+        self.call("accept", "rescan", ok=False)
+        self.call("reopen", "scan", "复查发现 q2")
+        self.accept("scan", {"p":dict(claims=[dict(id=k,location=row["location"],original=row["original"]) for k in ["q","q2"]])})
+        self.accept("decide", {"q":dict(decision="必须补引"), "q2":dict(decision="已有支持")})
+        self.accept("search", {"q":dict(query="delayed recall")})
+        self.accept("verify", {"q":dict(row=row, limit="本地证据不足")})
         self.accept("rescan", {"p":dict(newClaims=[])})
         for name in ["language","meaning","terms"]:
             self.accept(name, {"p":dict(issues=[])})
