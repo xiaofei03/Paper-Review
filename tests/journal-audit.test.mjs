@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {journalIndex,reviewRow,ratingRows} from '../scripts/journal-audit.mjs';
-const check={system:'AJG',edition:'模拟版',period:'当前',source:'教学目录行1',checked:'2026-12-01',evidence:'模拟核查记录',status:'待核查'};
+const check={system:'AJG',edition:'模拟版',period:'当前',source:'https://example.org/demo-directory',checked:'2026-12-01',evidence:'模拟核查记录',status:'待核查'};
 function journal(title,ratings=[check],extra={}) {
   return {id:title,title,identifiers:'模拟 ISSN',publisher:'模拟出版社',identityEvidence:'模拟出版登记',history:'已按发表时刊名检查',quality:'U',qualityReason:'证据有限',ratings,...extra};
 }
@@ -78,4 +78,13 @@ test('身份检索：ISSN 优先、同名冲突与沿革待核',async()=>{
  assert.equal(identifyJournal({title:'Former Journal',issns:['1234-567X'],historyUnresolved:true},dir).status,'身份待确认');
  assert.equal(identifyJournal({title:'Former',issns:[]},dir).status,'待核查');
  assert.equal(identifyJournal({title:'Former Journal',titleEvidence:'同刊独立登记记录'},dir).record,dir[0]);
+});
+test('国际评级分别验证来源、类别和受限状态',()=>{
+ const official=verified('Scopus CiteScore','Q2');
+ const index=r=>journalIndex([journal('demo',[r])]);
+ assert.throws(()=>index(official),/学科/);
+ assert.throws(()=>index({...official,category:'Finance',sourceType:'出版社注明指标来源'}),/第三方/);
+ assert.throws(()=>index({...official,category:'Finance',source:'个人目录.xlsx'}),/URL/);
+ assert.throws(()=>index({...check,system:'学校期刊分级'}),/独立/);
+ assert.equal(ratingRows(index({...check,status:'访问受限',value:'Q1'}))[0].result,'访问受限');
 });

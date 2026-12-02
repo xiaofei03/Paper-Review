@@ -112,7 +112,8 @@ function show(n,initial){
  const table=el(wrap,'table');table.className=k===4?'ratings':'references';const tr=el(el(table,'thead'),'tr');heads.forEach((v,i)=>{const th=el(tr,'th');const active=st.sorted&&st.order===i;th.setAttribute('aria-sort',active?(st.dir===1?'ascending':'descending'):'none');button(th,v+(active?(st.dir===1?' ↑':' ↓'):' ↕'),()=>{st.dir=active?-st.dir:1;st.order=i;st.sorted=true;draw()})});
  const body=el(table,'tbody');for(const r of matches.slice(0,st.limit)){const tr=el(body,'tr');r.forEach((v,i)=>{const td=el(tr,'td');if(k===1&&i===2)badge(td,v);else td.textContent=v})}
  }else matches.slice(0,st.limit).forEach(record);
- if(matches.length>st.limit)button(result,'显示更多',()=>{st.limit+=50;draw()})}
+ if(matches.length>st.limit)button(result,'显示更多',()=>{st.limit+=50;draw()});
+ if(k===4 && d.ratingSources?.length){const section=el(result,'section');el(section,'h3','官方来源');const list=el(section,'ul');for(const entry of d.ratingSources){const a=el(el(list,'li'),'a',entry.system+' · '+entry.edition);a.href=entry.url;a.target='_blank';a.rel='noopener noreferrer'}}}
  function reset(){Object.assign(st,{search:q.value,filter:filter.value,loc:loc?.value||'',limit:50});draw()}
  q.oninput=reset;filter.onchange=reset;if(loc)loc.onchange=reset;draw();scrollTo(0,restore)
 }

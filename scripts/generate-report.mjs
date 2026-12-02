@@ -112,7 +112,10 @@ export async function build(data,base,options={}){
  for(const issue of data.issues) if(!categories.includes(issue.category)) throw Error('未知问题类别 '+issue.category);
  const tables=[citations,refs,rows(data.suggestions,['location','original','basis','recommendation','evidence']),
  rows(data.issues,['location','category','observed','basis','correction']),rows(ratingRows(journals),['journal','identity','system','result','evidence','quality'])];
- return {reviewVersion:data.reviewVersion??1,mode,claimReviews:data.citations.map(r=>({matches:r.claimMatches,reverse:r.reverseReview,resolution:r.resolution})),report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
+ const ratingSources = [...new Map([...journals.values()].flatMap(j => j.ratings)
+  .filter(r => r.sourceType === "官方" && /^https?:\/\//i.test(r.source))
+  .map(r => [JSON.stringify([r.system,r.edition,r.source]), {system:r.system,edition:r.edition,url:r.source}])).values()];
+ return {ratingSources,reviewVersion:data.reviewVersion??1,mode,claimReviews:data.citations.map(r=>({matches:r.claimMatches,reverse:r.reverseReview,resolution:r.resolution})),report:{...report,coverage:Object.fromEntries(titles.map((title,i)=>[title,coverage[i]]))},titles,headers,coverage,tables,works:[...works.values()].filter(w=>citedIds.has(w.id)),audit:data.citations.map(r=>r.audit??null)};
 }
 export async function generate(input,output,options={}){
  const model=await build(JSON.parse(await readFile(input,'utf8')),dirname(resolve(input)),options);

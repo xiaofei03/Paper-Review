@@ -14,7 +14,7 @@ test("六列、并引分工和独立评级", () => {
   const cells=render({audit:{journalId:"J"}, evidence});
   assert.equal(citationHeaders.length,6);
   assert.deepEqual(cells.slice(3,5),["Park (1990)\n介绍原始量表的计分方法。","引用规范"]);
-  assert.match(cells[5],/AJG 2024 2；ABDC 2025 未核实/);
+  assert.match(cells[5],/AJG 2024 2；ABDC 2025 访问受限/);
   assert.doesNotMatch(cells[5],/Park|介绍原始量表|引用规范|无需修改|example.org/);
 });
 test("可选优化只在适用时显示", () => {

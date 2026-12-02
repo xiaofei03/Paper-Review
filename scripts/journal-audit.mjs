@@ -16,13 +16,15 @@ export function journalIndex(records = []) {
     for (const r of j.ratings) {
       choice(r.status,['已核实','官方目录未收录','不适用','访问受限','身份待确认','待核查','来源冲突'],'评级状态');
       for (const k of ['system','source','checked','edition','period','evidence']) required(r[k],k);
+      if (/学校|校内|学院内部|学位项目|university internal/i.test(r.system)) throw Error('学校认定应独立记录');
+      if (['已核实','官方目录未收录'].includes(r.status) && !/^https?:\/\//i.test(r.source)) throw Error('缺少官方来源 URL');
       if (r.status === '已核实') {
         required(r.value,'实际等级或收录'); required(r.match,'身份匹配依据');
-        if (!['官方','出版社注明指标来源'].includes(r.sourceType)) throw Error('第三方记录须保留待核状态');
+        if (r.sourceType !== '官方') throw Error('第三方记录须保留待核状态');
         const scope = JSON.stringify([r.system,r.edition,r.period,r.category || '']);
         if (seen.has(scope) && seen.get(scope)!==r.value) throw Error('同体系同版同学科记录冲突，请保留双方来源并标记来源冲突');
         seen.set(scope,r.value);
-        if (r.system === 'JCR'  || r.system === 'SJR') required(r.category,'指标学科');
+        if (/JCR|SJR|CiteScore/i.test(r.system)) required(r.category,'指标学科');
       }
       if (r.status === '官方目录未收录' && !(r.sourceType==='官方' && r.complete===true && r.identifiersChecked===true && r.historyChecked===true)) throw Error('未收录缺完整官方目录、标识或沿革核查');
     }
@@ -74,7 +76,7 @@ export function reviewRow(row, journals) {
 export function ratingRows(index) {
   return [...index.values()].flatMap(j=>j.ratings.map(r=>({
     journal:[...new Set([j.id,j.title,j.identifiers,j.publisher])].join('｜'),identity:[j.identityEvidence,j.history].join('｜'),
-    system:[...new Set([r.system,r.edition,r.period])].join('｜'),result:[r.status,r.value,r.category].filter(Boolean).join('｜'),
+    system:[...new Set([r.system,r.edition,r.period])].join('｜'),result:[r.status,r.status === '已核实' ? r.value : null,r.category].filter(Boolean).join('｜'),
     evidence:[r.sourceType,r.source,r.match,r.evidence,r.checked].filter(Boolean).join('｜'),
     quality:j.quality+'｜'+j.qualityReason
   })));

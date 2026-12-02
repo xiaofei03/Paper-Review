@@ -10,7 +10,7 @@ function journalSummary(row, journals) {
   return [...new Set(journal.ratings.map(r => {
     const scope = [...new Set([r.system, r.edition, r.period, r.category].filter(Boolean))].filter((part,i,all)=>!all.some((other,j)=>j!==i&&other.startsWith(part+" "))).join(" ");
     const status = r.status === "已核实" ? r.value :
-      (["官方目录未收录", "不适用"].includes(r.status) ? r.status : "未核实");
+      (r.status === "待核查" ? "本轮未核实" : r.status);
     return scope + " " + status;
   }))].join("；");
 }

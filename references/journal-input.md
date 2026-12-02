@@ -10,7 +10,7 @@
 - judgment 必须与逐处证据一致。若根据现有输入推导的结论与已录结论冲突，导出前会报错，回查后另存，不自动覆盖。期刊等级、质量和年份均不参与此判定。确定错误优先处理并同时保留尚待解决的真实性或材料疑点。
 - 证据不足时在 revision 指明获取原文、核对身份／版本／诚信或补证据；确认部分或全部不支持时按原规则补证据、更改表达、替换或删除。指定替代时填写 replacement 的 work（作者年份及题名）、publication（DOI 或出版页）、locator、phrase、claim、conditions、method、screening 和 fullTextVerified（布尔真）。脚本检查必填信息；实际阅读并核实证据由审阅者完成。
 - 每条 journals 记录包含 id、title、identifiers（分别标明 ISSN/eISSN）、publisher、identityEvidence（DOI、出版者或 ISSN 登记来源及匹配时间段）、history（原刊名、沿革或未解决的问题）、quality（A/B/C/U/未赋级）、qualityReason（解释及可选质量建议）与 ratings。不同体系不做换算。
-- ratings 一行一个体系、版次、时期及学科。system、edition、period（当前或历史）、source（URL 或目录文件和行号）、checked（实际核查日期）、status、evidence 必填。版次不可得时具体说明。value 保持原等级／索引，category 记录各学科，同年跨类逐行列。sourceType 为 官方／出版社注明指标来源／第三方。已核实另填 match（实际匹配 ISSN 或核准刊名及排歧过程）。未收录必须是完整官方目录，并明确 complete、identifiersChecked、historyChecked 均为 true。第三方只作线索，状态采用待核查等。登录受阻记录访问受限，不填写猜测等级；同版冲突记录双方来源。
+- ratings 一行一个体系、版次、时期及学科。system、edition、period（当前或历史）、source（官方 URL；目录文件及行号另存 evidence）、checked（实际核查日期）、status、evidence 必填。版次不可得时具体说明。value 保持原等级／索引，category 记录各学科，同年跨类逐行列。sourceType 为 官方／出版社注明指标来源／第三方。已核实另填 match（实际匹配 ISSN 或核准刊名及排歧过程）。未收录必须是完整官方目录，并明确 complete、identifiersChecked、historyChecked 均为 true。已确认的收录或未收录均须发布机构官方链接。学校认定独立记录，不写入 ratings。第三方只作线索，状态采用待核查等。登录受阻记录访问受限，不填写猜测等级；同版冲突记录双方来源。
 - 实际可运行输入见 ../examples/demo.json；其中所有身份、等级与引文均为合成数据。
 
 有可读的完整目录时，可调用 scripts/journal-audit.mjs 的 identifyJournal(identity, directory) 在单一版次内定位候选。identity 提供 title、issns，可另给已核与当前时期相符的 confirmedTitles。沿革未解时标 historyUnresolved；只有独立排歧的证据可填 titleEvidence。directory 各行含 title、issns。函数返回身份匹配状态；评级证据仍须核来源和时间，目录内未命中不能单独确认未收录。
