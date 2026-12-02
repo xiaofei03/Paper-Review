@@ -48,7 +48,7 @@ records 的键必须来自本轮清单。相同 ID 的新记录替换旧记录�
 |language、meaning、terms、structure、visual|分别按段、段、段、编号对象、实际页记录；每项 issues 数组列既有报告问题行，附 paragraph 作为稿件顺序锚点。无确认问题填空数组。terms 的 note 或 extra 保存术语索引。异常须注明原稿／渲染页定位|
 |global|固定 ID 为 coverage、evidence、conflicts、ratings、counts，分别记录与原稿、阶段底稿及来源的核验；extra.journals 是最终完整期刊目录，确无期刊时显式传空数组|
 
-已有字段和完整样例见 [报告输入](literature-analysis.md)、[样例](../examples/report.json)。报告概览的各轮分母来自冻结清单或前轮筛选结果；登记含受限对象，受限原因随计数展示。
+已有字段和完整样例见 [报告输入](literature-analysis.md)、[样例](../examples/report.json)。各轮分母取自冻结清单或前轮筛选结果。概览中的模块入口仅列名称与数量，受限原因在对应文献详解中展示。
 
 ## 恢复、回查与交付
 

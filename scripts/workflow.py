@@ -113,6 +113,9 @@ def studies(s):
         if key in reviews:
             work["dossierReview"] = {**reviews[key]["dossierReview"], "mode": reviews[key]["mode"],
                                      "executor": reviews[key]["executor"]}
+        limits = (s["done"].get(stage, {}).get("records", {}).get(key, {}).get("limit")
+                  for stage in ("identity", "read", "dossier", "understanding"))
+        work["limitations"] = list(dict.fromkeys(note for note in limits if note and note != work.get("reason")))
         results.append(work)
     return results
 

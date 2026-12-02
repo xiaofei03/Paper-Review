@@ -39,7 +39,7 @@ export async function validateWork(item,base,{strict=true,preliminary=false}={})
   }
   if(url&&!/^https?:\/\//i.test(url)) throw Error('无效文献链接');
   if(strict) checkDossier(item,{preliminary});
-  return {id,title,status,reason,url,readingStatus:item.readingStatus,availability:item.availability,studyType:item.studyType,version:item.version,readCoverage:item.readCoverage,identity:item.identity,sections};
+  return {id,title,status,reason,url,limitations:item.limitations??[],readingStatus:item.readingStatus,availability:item.availability,studyType:item.studyType,version:item.version,readCoverage:item.readCoverage,identity:item.identity,sections};
 }
 export function reportMode(data,{historical=false}={}){
  if(historical && [undefined,1,2].includes(data.reviewVersion)) return 'historical';
