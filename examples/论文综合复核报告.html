@@ -1,8 +1,15 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>论文综合复核报告</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#192e32;font:16px/1.65 system-ui,sans-serif}aside{position:fixed;inset:0 auto 0 0;width:205px;background:#163d41;color:white;padding:30px 16px}aside strong{display:block;margin:0 8px 24px}button,input,select{font:inherit;border:1px solid #aababb;border-radius:5px;padding:5px 10px;background:white;color:inherit}button{cursor:pointer}nav button{display:block;width:100%;background:transparent;text-align:left;border:0;margin:4px 0}nav button[aria-current=true]{background:#326369}main{margin-left:205px;padding:28px clamp(14px,3vw,48px);max-width:1600px}h1,h2,h3{line-height:1.35}header{border-bottom:1px solid #cad3cf}article,details,.block{padding:17px 22px;background:white;border:1px solid #d2dcd7;border-radius:7px;margin:12px 0}p,dd{white-space:pre-wrap;overflow-wrap:anywhere}dt,summary{font-weight:650}dt{color:#426366;margin-top:9px}dd{margin:2px 0}summary{cursor:pointer}label{display:inline-grid;margin:4px 9px 4px 0;color:#426366}input,select{max-width:100%}.charts{display:flex;gap:16px;flex-wrap:wrap}.charts article{flex:1;min-width:min(270px,100%)}.pie{width:84px;height:84px;border-radius:100%;float:right}dialog{width:min(760px,92vw);max-height:85vh;border:1px solid #97aaa7;border-radius:8px;padding:24px;color:inherit}dialog::backdrop{background:#18363780}dialog button{float:right}a{color:#066469}button:focus-visible,summary:focus-visible{outline:3px solid #ce811c}
-@media(max-width:720px){aside{position:static;width:auto;padding:12px}aside strong{margin:0}nav{display:flex;flex-wrap:wrap}nav button{width:auto}main{margin:0;padding:15px}.pie{float:none}}
-</style><aside><strong>论文综合复核</strong><nav aria-label="报告页面"></nav></aside><main><header><h1></h1><p id="metadata"></p></header><section id="page"></section></main><dialog><button id="close">关闭</button><div id="detail"></div></dialog>
+:root{--ink:#173d44;--teal:#246a70;--mint:#e2eeea;--gold:#c6aa72;--canvas:#f4f6f3;--paper:#fffefa;--line:#cfdbd6;--quiet:#526865;--green:#366c56;--amber:#8b5523;--blue:#496579;--gap:16px;--radius:6px;--rail:224px;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif;--sans:system-ui,"PingFang SC",sans-serif;--shadow:0 8px 36px #123c461c;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--canvas);font:15px/1.6 var(--sans)}button,select,input,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:6px 10px;max-width:100%}button,select,summary{cursor:pointer}button:hover,summary:hover{background:var(--mint)}:focus-visible{outline:3px solid #ae863f;outline-offset:2px}h1,h2,h3,p,dl{margin:0}h1,h2,h3{line-height:1.32}p,dd,td,h1,h2,h3,small,strong,summary{overflow-wrap:anywhere}p,dd,blockquote,td{white-space:pre-wrap}a{color:var(--teal)}aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--ink);color:#f6faf5;padding:22px 12px;display:flex;flex-direction:column;gap:24px;overflow:auto;z-index:3}aside strong{display:flex;align-items:center;gap:10px;padding:0 8px;font-size:17px}.mark{display:inline-block;border:2px solid var(--gold);width:20px;height:23px;border-radius:1px 4px 4px 1px;box-shadow:inset 4px 0 var(--ink),inset 5px 0 var(--gold);flex:none}
+nav{border-top:1px solid #456169;padding-top:15px}nav button{background:transparent;border:0;color:#d3e2df;width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin:3px 0;padding:9px;font-size:14px}nav button:hover,nav button[aria-current=true]{color:white;background:#315a60}nav button[aria-current=true]{box-shadow:inset 3px 0 var(--gold)}nav .label{white-space:nowrap}nav i{font:19px Georgia;width:20px;text-align:center}nav small{margin-left:auto;font-variant-numeric:tabular-nums;color:#c4d8d4}.railfoot{margin-top:auto;padding:14px 6px 0;border-top:1px solid #456169;color:#cadad6;font-size:13px}.railfoot button{background:transparent;color:inherit;margin-top:10px;border:1px solid #537077}.compact{--rail:62px}.compact aside{padding-inline:6px}.compact aside .label,.compact aside small,.compact .railfoot p{display:none}.compact nav button,.compact aside strong{justify-content:center}.compact .railfoot button{padding:4px}
+main{margin-left:var(--rail);padding:0 clamp(16px,3vw,52px) 32px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:14px 0;color:var(--quiet);font-size:13px}header h1{font:600 15px var(--sans);flex:1}#page{padding-top:23px}.heading{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.heading h2{font:600 clamp(23px,2vw,32px)/1.3 var(--serif)}.sub,small,dt,label{color:var(--quiet)}.sub{margin-bottom:16px;font-size:14px}.band,.charts,.lower,.compare{display:grid;gap:var(--gap)}.band{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--ink);color:white;border-radius:var(--radius);padding:16px 0}.metric{padding:0 20px;border-right:1px solid #527077}.metric:last-child{border:0}.metric b{display:block;font:36px/1.2 var(--serif);font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:#d6e6e1}.charts,.lower{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--gap)}.panel,.record,.tablewrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}.panel{padding:18px 20px}.panel h3,.record h3{font-size:17px}.chartbody{display:flex;gap:22px;align-items:center;margin-top:14px}.pie{width:98px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center}.pie b{width:72%;height:72%;background:var(--paper);border-radius:50%;display:grid;place-items:center;font:26px var(--serif)}.legend{flex:1}.legend button,.module{width:100%;display:flex;align-items:center;gap:9px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:7px 0;text-align:left}.legend button:hover,.module:hover{background:var(--mint)}.legend b,.module b{margin-left:auto;font-variant-numeric:tabular-nums}.legend small{min-width:53px;text-align:right}.dot{width:9px;height:9px;border-radius:50%}.module small{margin-left:auto}.progress{width:100%;accent-color:var(--teal);margin:13px 0}.statusline{display:flex;justify-content:space-between;padding:3px 0}
+.controls{display:flex;align-items:end;flex-wrap:wrap;gap:9px;padding:12px;background:var(--mint);border-radius:var(--radius)}label{display:grid;gap:3px;font-size:12px;min-width:0}select,input,textarea{font-size:14px}select{max-width:min(300px,70vw)}.count{font-size:13px;color:var(--quiet);margin:12px 0 7px}.record{padding:15px 19px;margin-bottom:8px}.rowhead,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rowhead{font-size:13px;color:var(--quiet)}.tag{display:inline-block;font:600 12px/1.6 var(--sans);border-radius:4px;padding:2px 7px;color:var(--blue);background:#e8eef1}.good{color:var(--green);background:#e2eee5}.warn{color:var(--amber);background:#f6ebd9}.actions{margin-top:10px}.actions button,summary{font-size:13px}.source{font-weight:650}.field{margin-top:9px}.field dt{font-size:12px;letter-spacing:.03em}.field dd{margin:2px 0;line-height:1.7}.quote,blockquote{font:17px/1.6 var(--serif);margin:9px 0;padding:7px 12px;border-left:3px solid #8bb3ad;background:#f2f6f2}.compare{grid-template-columns:repeat(2,minmax(0,1fr))}.record details{margin-top:9px}.record summary{color:var(--teal)}.tablewrap{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--mint);font-size:12px;color:var(--quiet)}th button{padding:0;border:0;background:transparent}tr:hover td{background:#f4f8f5}td{min-width:6em}.tablewrap td:first-child{min-width:3em}.empty{padding:20px;border:1px dashed var(--line);color:var(--quiet)}
+dialog{inset:0 0 0 auto;margin:0;width:min(690px,95vw);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);padding:0;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}dialog::backdrop{background:#18363755}.drawerbar{position:sticky;top:0;background:var(--mint);display:flex;justify-content:space-between;align-items:center;padding:10px 20px;z-index:1}#detail{padding:24px clamp(18px,3vw,38px)}#detail h2{font:600 26px/1.35 var(--serif);margin-bottom:14px}#detail h3{border-top:1px solid var(--line);margin:18px 0 6px;padding-top:14px;font-size:17px}#detail p{line-height:1.8}#detail small{display:block;color:var(--teal)}textarea{width:100%}#detail label{margin:10px 0}#toggle{white-space:nowrap}
+@media(max-width:950px){.chartbody{gap:10px}.pie{width:73px}.panel{padding:14px}.lower{grid-template-columns:1fr}}
+@media(max-width:740px){aside,.compact aside{position:static;width:auto;display:block;padding:10px 14px}aside strong{float:left}.railfoot,.compact .railfoot{margin:0;padding:0;border:0;text-align:right}.railfoot p{display:none}.railfoot button{margin:0}nav{clear:both;display:grid;grid-template-columns:1fr 1fr;border:0;padding-top:5px}.compact nav{display:none}.compact aside strong .label{display:block}aside{display:grid;grid-template-areas:'brand foot' 'nav nav'}aside strong{grid-area:brand}aside nav{grid-area:nav}aside .railfoot{grid-area:foot}.compact aside{display:grid}main{margin:0;padding:0 12px 25px}.charts,.lower,.compare{grid-template-columns:1fr}.band{grid-template-columns:repeat(2,1fr);row-gap:12px}.metric b{font-size:28px}.metric:nth-child(2){border:0}header{align-items:start}.controls{align-items:stretch}.controls label{max-width:100%}.compact aside strong{justify-content:start}.tablewrap{max-width:100%}}
+.ratings td:nth-child(2){min-width:14em}.ratings td:nth-child(6){min-width:16em}.references td:nth-child(2){font-family:var(--serif);font-size:16px}.tablewrap th button{white-space:nowrap}.record summary:hover{border-radius:3px}
+</style><aside><strong><i class="mark" aria-hidden="true"></i><span class="label">论文综合复核</span></strong><nav aria-label="报告页面"></nav><div class="railfoot"><p id="railinfo"></p><button id="toggle" aria-label="折叠或展开导航">折叠导航</button></div></aside><main><header><h1></h1><time></time></header><section id="page"></section></main><dialog aria-labelledby="drawer-title"><div class="drawerbar"><b id="drawer-title">文献研究详解</b><button id="close">关闭</button></div><div id="detail"></div></dialog>
 <script id="data" type="application/json">{"report":{"title":"教学示例 · 阅读任务与评分方法","date":"2026-12-02","scope":"虚构教学稿及补充材料；以下样本、文献与结果均为合成数据。","coverage":{"引用复核":"已完成 · 教学示例范围","参考文献格式复核":"已完成 · 教学示例范围","建议补引":"已完成 · 教学示例范围","格式排版与书写复核":"已完成 · 教学示例范围","期刊评级库":"已完成 · 教学示例范围"}},"titles":["引用复核","参考文献格式复核","建议补引","格式排版与书写复核","期刊评级库"],"headers":[["序号","引用位置","论文原文","引文核心内容","规范性判断","核查证据与处理建议","文献研究详解"],["序号","参考文献","规范性判断","修改建议"],["序号","稿件位置","论文原文","补引理由","推荐文献","引用证据及建议"],["序号","稿件位置","问题类别","论文原文","问题及判定依据","建议修正"],["序号","期刊 ID 与身份","身份来源与沿革","体系、版本与时期","状态、等级及学科","来源、匹配与日期","内部质量与建议"]],"coverage":["已完成 · 教学示例范围","已完成 · 教学示例范围","已完成 · 教学示例范围","已完成 · 教学示例范围","已完成 · 教学示例范围"],"tables":[[[1,"演示主稿 · 引言 · 第1段第1句","Lin (2025) reports that readers who used headings located passages more quickly.","Lin (2025) · 虚构示例\n比较有无标题时读者查找篇章的用时，带标题组完成定位任务更快。","引用规范","支持依据｜支持 located passages more quickly 这一查找速度判断。\n原文证据｜模拟 PDF 第 4 页，Results 表 2，查找时间行 “time to locate the target passage”。\n期刊评价｜AJG 模拟版 模拟当前 3","Lin (2025) · 虚构示例"],[2,"演示主稿 · 讨论 · 第1段第2句","Headings improve long-term recall (Lin, 2025).","Lin (2025) · 虚构示例\n实验考察读者定位段落的速度，记录完成检索任务所需时间。","需要修改","具体问题｜long-term recall 将检索速度的结果延伸到了未测量的长期记忆。\n原文证据｜模拟 PDF 第 3 页，Methods 定义 “time to locate the target passage”；第 4 页表 2 报告该任务用时。\n处理方案｜如本段讨论记忆，删除该引文并为长期记忆另找直接证据。若讨论原实验，收窄为段落查找速度。\n推荐写法｜Readers located passages more quickly when headings were present (Lin, 2025).\n期刊评价｜AJG 模拟版 模拟当前 3","Lin (2025) · 虚构示例"],[3,"演示补充材料 · 表1表注","The task follows Park (2024).","Park (2024) · 虚构示例\n提出段落定位任务的计分方法，以读者正确定位的段落个数作为得分。","引用规范","支持依据｜支持表注将本研究采用的定位任务归于 Park。\n原文证据｜模拟 PDF 第 2 页，Scoring 规定 “number of correctly located passages”。\n期刊评价｜AJG 模拟版 模拟当前 1","Park (2024) · 虚构示例"],[4,"演示主稿 · 讨论 · 第 2 段","The missing source describes a follow-up study (Mo, 2025).","Mo (2025)\n暂无法核实","人工复核","复核原因｜缺本地全文\n已核查内容｜仅有稿内书目\n待确认内容｜全文及对应证据\n复核路径｜待作者提供本地附件后核实。","demo:missing"]],[["演示主稿 · 1","Lin, A. (2025). Headings and passage retrieval. Example Journal A, 8(1), 1–9.","格式规范","无"],["演示补充材料 · 1","Park, B. (2024). Scoring a retrieval task. Example Journal B, 3(1), 12–.","需要修改","模拟刊版显示终页为18，补全页码为12–18。"],["演示主稿 · 2","Mo (2025). Follow-up study. [虚构书目]","人工复核","作者与出版身份待核。"]],[[1,"演示主稿 · 理论背景 · 第2段第1句","Prior studies find that headings improve delayed recall.","P1 明确将延迟回忆的结果归于既有研究；前文仅支持查找速度。","暂无合适文献","演示材料仅有查找速度的证据，缺少延迟回忆任务的组间结果。待取得证据后在 delayed recall 后插引。待证原句：Prior studies find that headings improve delayed recall."]],[[1,"演示补充材料 · 表1表注","术语一致性","TR","P1 方法节首次定义 retrieval time (RT)，表 1 列头亦为 RT，同一变量在表注中写成 TR。","将表 1 表注中的 TR 改为 RT。"]],[[1,"A｜虚构期刊 A｜模拟标识 A｜教学示例","模拟出版记录 A｜模拟记录无更名","AJG｜模拟版｜模拟当前","已核实｜3","官方｜教学目录第A行｜模拟身份精确匹配｜模拟数据，用于演示记录结构。｜2026-12-01","U｜演示数据，无实际质量结论。"],[2,"B｜虚构期刊 B｜模拟标识 B｜教学示例","模拟出版记录 B｜模拟记录无更名","AJG｜模拟版｜模拟当前","已核实｜1","官方｜教学目录第B行｜模拟身份精确匹配｜模拟数据，用于演示记录结构。｜2026-12-01","U｜演示数据，无实际质量结论。"]]],"works":[{"id":"Lin (2025) · 虚构示例","title":"Lin (2025). Headings and passage retrieval. Synthetic teaching study.","status":"已充分阅读","reason":"","url":"","version":"合成教学全文","readCoverage":"第 1–4 页全篇","identity":"Lin (2025). Headings and passage retrieval. Synthetic teaching study.","sections":[{"heading":"研究问题","text":"标题是否影响定位段落的速度？","locator":"第 2 页"},{"heading":"数据样本","text":"两组各四名模拟读者。","locator":"第 3 页"},{"heading":"设计与方法","text":"比较两种版式，记录定位任务耗时。","locator":"第 3 页"},{"heading":"主要研究内容","text":"对照有标题和纯文本两组。","locator":"第 3 页"},{"heading":"主要发现","text":"有标题组平均 12 秒，纯文本组 18 秒；仅报告描述性均值。","locator":"第 4 页表 2"},{"heading":"研究边界","text":"没有测量延迟记忆，无法由速度推及回忆效果。","locator":"第 2、4 页"}]},{"id":"Park (2024) · 虚构示例","title":"Park (2024). Scoring a retrieval task. Synthetic methods note.","status":"已充分阅读","reason":"","url":"","version":"合成教学全文","readCoverage":"第 1–2 页全篇","identity":"Park (2024). Scoring a retrieval task. Synthetic methods note.","sections":[{"heading":"方法与用途","text":"以正确定位的段落数计分。","locator":"第 2 页 Scoring"},{"heading":"适用边界","text":"方法说明未验证效度。","locator":"第 2 页"}]},{"id":"demo:missing","title":"缺件示例","status":"缺本地全文","reason":"教学材料中未提供此来源的 PDF。","url":"","sections":[]}],"audit":[{"workId":"Lin (2025) · 虚构示例","version":"模拟期刊版","authenticity":"已核实","match":"直接支持","style":"合规","integrity":"已核查","integrityEvidence":"教学示例中的出版记录","use":"实证","ageAdvice":"保留","journalId":"A"},{"workId":"Lin (2025) · 虚构示例","version":"模拟期刊版","authenticity":"已核实","match":"不支持","style":"合规","integrity":"已核查","integrityEvidence":"教学示例中的出版记录","use":"实证","ageAdvice":"保留","journalId":"A"},{"workId":"Park (2024) · 虚构示例","version":"模拟期刊版","authenticity":"已核实","match":"直接支持","style":"合规","integrity":"已核查","integrityEvidence":"教学示例中的出版记录","use":"测量","ageAdvice":"保留","journalId":"B","exemption":"确实采用该来源的原始评分方法"},null]}</script><script>
 'use strict';
 const $=s=>document.querySelector(s),page=$('#page'),dlg=$('dialog');
@@ -10,24 +17,37 @@ function el(parent,tag,text){const e=document.createElement(tag);if(text!=null)e
 function button(p,t,fn){const b=el(p,'button',t);b.onclick=fn;return b}
 function start(d){
 const names=['复核概览',...d.titles],works=new Map(d.works.map(w=>[w.id,w])),nav=$('nav'),colors=['#61a998','#dc9757','#83a7c3'];
-$('h1').textContent=d.report.title;$('#metadata').textContent=d.report.date+'　'+d.report.scope;
-function detail(id){const w=works.get(id),box=$('#detail');box.replaceChildren();el(box,'h2',w.title);el(box,'p',[w.status,w.version,w.identity,w.readCoverage,w.reason].filter(Boolean).join(' · '));
+$('h1').textContent=d.report.title;$('time').textContent=d.report.date;
+$('#railinfo').textContent='独立文献 '+works.size+' 篇';
+const states=names.map(()=>({search:'',filter:'',loc:'',limit:50,order:0,dir:1,y:0,expanded:new Set()}));
+let current=0;
+function toggle(compact){document.body.classList.toggle('compact',compact);$('#toggle').textContent=compact?'展开':'折叠导航';$('#toggle').setAttribute('aria-expanded',String(!compact))}
+toggle(innerWidth<=740);$('#toggle').onclick=()=>toggle(!document.body.classList.contains('compact'));
+function field(parent,title,value){const dl=el(parent,'dl');dl.className='field';el(dl,'dt',title);el(dl,'dd',value);return dl}
+function badge(parent,text){const b=el(parent,'span',text);b.className='tag '+(['引用规范','格式规范','已充分阅读'].includes(text)?'good':['需要修改','P1','P2'].includes(text)?'warn':'');return b}
+function panel(parent,title){const a=el(parent,'article');a.className='panel';el(a,'h3',title);return a}
+
+function detail(id,source){$('#drawer-title').textContent='文献研究详解';const w=works.get(id),box=$('#detail');box.replaceChildren();el(box,'h2',w.title);badge(box,w.status);el(box,'p',[source,w.version,w.identity,w.readCoverage,w.reason].filter(Boolean).join(' · '));
 if(w.url){const a=el(box,'a','原始来源');a.href=w.url;a.target='_blank';a.rel='noopener noreferrer'}
-for(const s of w.sections){el(box,'h3',s.heading);el(box,'p',s.text);el(box,'small',s.locator)}dlg.showModal()}
+for(const s of w.sections){el(box,'h3',s.heading);el(box,'p',s.text);el(box,'small',s.locator)}dlg.showModal();dlg.scrollTop=0}
 $('#close').onclick=()=>dlg.close();
 function overview(){
+el(page,'p',d.report.scope).className='sub';
+const band=el(page,'div');band.className='band';
+for(const [label,count] of [['引用次数',d.tables[0].length],['独立文献',works.size],['引文需要修改',d.tables[0].filter(r=>r[4]==='需要修改').length],['书目需要修改',d.tables[1].filter(r=>r[2]==='需要修改').length]]){
+ const metric=el(band,'div');metric.className='metric';el(metric,'b',count);el(metric,'span',label)}
 const charts=el(page,'div');charts.className='charts';
 for(const [k,idx,labels] of [[0,4,['引用规范','需要修改','人工复核']],[1,2,['格式规范','需要修改','人工复核']]]){
- const a=el(charts,'article'),rows=d.tables[k];el(a,'h3',names[k+1]+' · '+rows.length);
- const pie=el(a,'div');pie.className='pie';let sum=0;
- const stops=labels.map((label,i)=>{const n=rows.filter(r=>r[idx]===label).length,pct=rows.length?n/rows.length*100:0,from=sum;sum+=pct;
- button(el(a,'p'),label+'　'+n+'　'+pct.toFixed(1)+'%',()=>show(k+1,label));return colors[i]+' '+from+'% '+sum+'%'});pie.style.background=rows.length?'conic-gradient('+stops.join(',')+')':'#ddd';
-}
-el(page,'h3','独立文献 · '+works.size);el(page,'p',['已充分阅读','缺本地全文','全文不可用','待充分阅读'].map(v=>v+' '+d.works.filter(w=>w.status===v).length).join('　'));
-d.coverage.forEach((v,i)=>button(el(page,'p'),names[i+1]+' · '+d.tables[i].length+' 条　'+v,()=>show(i+1)));
-}
+ const a=panel(charts,names[k+1]),rows=d.tables[k],body=el(a,'div');body.className='chartbody';
+ const pie=el(body,'div');pie.className='pie';el(pie,'b',rows.length);const legend=el(body,'div');legend.className='legend';let sum=0;
+ const stops=labels.map((label,i)=>{const count=rows.filter(r=>r[idx]===label).length,pct=rows.length?count/rows.length*100:0,from=sum;sum+=pct;
+ const b=button(legend,'',()=>show(k+1,label)),dot=el(b,'i');dot.className='dot';dot.style.background=colors[i];el(b,'span',label);el(b,'b',count);el(b,'small',pct.toFixed(1)+'%');return colors[i]+' '+from+'% '+sum+'%'});
+ pie.style.background=rows.length?'conic-gradient('+stops.join(',')+')':'var(--line)'}
+const lower=el(page,'div');lower.className='lower';const docs=panel(lower,'本地全文与研究详解'),progress=el(docs,'progress');progress.className='progress';progress.max=works.size||1;progress.value=d.works.filter(w=>w.status==='已充分阅读').length;progress.setAttribute('aria-label','研究详解完成数');
+for(const v of ['已充分阅读','缺本地全文','全文不可用','待充分阅读']){const line=el(docs,'div');line.className='statusline';el(line,'span',v);el(line,'b',d.works.filter(w=>w.status===v).length)}
+const modules=panel(lower,'各模块核查范围');d.coverage.forEach((v,i)=>{const b=button(modules,'',()=>show(i+1));b.className='module';el(b,'span',names[i+1]);el(b,'small',v);el(b,'b',d.tables[i].length)})}
 function edit(row){
- const old=row[4],box=$('#detail');box.replaceChildren();el(box,'h2','人工复核 · '+row[0]);
+ $('#drawer-title').textContent='人工复核';const old=row[4],box=$('#detail');box.replaceChildren();el(box,'h2','人工复核 · '+row[0]);
  const sel=el(el(box,'label','规范性判断'),'select');for(const v of ['引用规范','需要修改','人工复核'])el(sel,'option',v);sel.value=old;
  const note=el(el(box,'label','完整核查证据与处理建议'),'textarea');note.rows=10;note.cols=55;note.value=row[5];
  button(box,'应用到本报告',()=>{
@@ -42,28 +62,52 @@ function save(){
  root.querySelector('dialog').removeAttribute('open');const url=URL.createObjectURL(new Blob(['<!doctype html>'+root.outerHTML],{type:'text/html;charset=utf-8'}));
  const a=el(document.body,'a');a.href=url;a.download='论文综合复核报告-人工复核.html';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
-function show(n,initial=''){
- [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===n));page.replaceChildren();el(page,'h2',names[n]);if(!n){overview();return}
-const k=n-1,rows=d.tables[k],heads=d.headers[k];el(page,'p',d.coverage[k]);
-const controls=el(page,'div'),q=el(el(controls,'label','搜索'),'input');q.type='search';
-const idx=[4,2,3,2,4][k],get=r=>k===2?r[idx].slice(0,2):r[idx];
-const filter=el(el(controls,'label',heads[idx]),'select');el(filter,'option','全部').value='';
-for(const val of new Set(rows.map(get)))el(filter,'option',val);filter.value=initial;
-if(!k&&d.decisions?.length)button(controls,'保存已复核报告',save);
-let location;
-if(!k){location=el(el(controls,'label','引用位置'),'select');el(location,'option','全部').value='';for(const v of new Set(rows.map(r=>r[1])))el(location,'option',v)}
-const result=el(page,'div');let limit=50;
-function draw(){result.replaceChildren();const search=q.value.toLowerCase(),matches=rows.filter(r=>{
- const title=k?'':works.get(r[6]).title;return (!filter.value||filter.value===get(r))&&(!location?.value||location.value===r[1])&&(r.join(' ')+title).toLowerCase().includes(search)});
- el(result,'p',matches.length+' 条记录');if(!matches.length)el(result,'p',rows.length?'没有符合筛选条件的记录。':'本页没有记录。检查状态见上方。');
- for(const r of matches.slice(0,limit)){const a=el(result,'article');el(a,'strong',r[0]+'　'+r[1]);const dl=el(a,'dl');for(let i=2;i<r.length;i++){el(dl,'dt',heads[i]);const dd=el(dl,'dd');if(!k&&i===6)button(dd,works.get(r[i]).status+' · 查看详解',()=>detail(r[i]));else dd.textContent=r[i]}
+function show(n,initial){
+ states[current].y=scrollY;current=n;const st=states[n];
+ if(initial!==undefined){Object.assign(st,{search:'',filter:initial,loc:'',limit:50,y:0})}
+ const restore=st.y;[...nav.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===n)));
+ page.replaceChildren();const heading=el(page,'div');heading.className='heading';el(heading,'h2',names[n]);
+ if(!n){overview();scrollTo(0,restore);return}
+ const k=n-1,rows=d.tables[k],heads=d.headers[k];el(heading,'small',rows.length+' 条');el(page,'p',d.coverage[k]).className='sub';
+ const controls=el(page,'div');controls.className='controls';const q=el(el(controls,'label','搜索'),'input');q.type='search';q.placeholder=k===0?'作者、题名或原文':'搜索本页记录';q.value=st.search;
+ const idx=[4,2,3,2,4][k],get=r=>k===2?r[idx].slice(0,2):r[idx];
+ function select(label,values,value){const sel=el(el(controls,'label',label),'select');el(sel,'option','全部').value='';for(const v of new Set(values))el(sel,'option',v);sel.value=value;return sel}
+ const filter=select(k===2?'优先级':heads[idx],rows.map(get),st.filter);
+ const loc=!k?select('引用位置',rows.map(r=>r[1]),st.loc):null;
+ button(controls,'清除筛选',()=>{q.value='';filter.value='';if(loc)loc.value='';reset()});
+ if(!k&&d.decisions?.length)button(controls,'保存已复核报告',save);
+ const result=el(page,'div');
+ function fold(a,id,label){const f=el(a,'details');el(f,'summary',label);f.open=st.expanded.has(id);f.ontoggle=()=>{if(!f.isConnected)return;if(f.open)st.expanded.add(id);else st.expanded.delete(id)};return f}
+ function record(r){
+ const a=el(result,'article');a.className='record';const h=el(a,'div');h.className='rowhead';el(h,'b','#'+r[0]);el(h,'span',r[1]);badge(h,get(r));
  if(!k){
+ el(a,'blockquote',r[2]);const author=r[3].split('\n')[0];el(a,'span',author).className='source';
+ const evidence=fold(a,r[0]+'e','核心内容与核查证据');field(evidence,heads[3],r[3]);field(evidence,heads[5],r[5]);
  const audit=d.audit?.[r[0]-1],history=(d.decisions||[]).filter(v=>v.record===r[0]);
- if(audit||history.length){const info=el(a,'details');el(info,'summary','审核记录');el(info,'p',JSON.stringify({audit,history},null,2))}
- if(works.get(r[6]).status==='已充分阅读')button(a,'人工复核',()=>edit(r));
- }}
- if(matches.length>limit)button(result,'显示更多',()=>{limit+=50;draw()})}
-function reset(){limit=50;draw()}q.oninput=reset;filter.onchange=reset;if(location)location.onchange=reset;draw()}
-names.forEach((v,i)=>button(nav,v,()=>show(i)));show(0)}
+ if(audit||history.length){const f=fold(evidence,r[0]+'a','审核记录');el(f,'p',JSON.stringify({audit,history},null,2))}
+ const actions=el(a,'div');actions.className='actions';button(actions,works.get(r[6]).status+' · 查看详解',()=>detail(r[6],author));
+ if(works.get(r[6]).status==='已充分阅读')button(actions,'人工复核',()=>edit(r));
+ const cp=button(actions,'复制原文',async()=>{try{await navigator.clipboard.writeText(r[2]);cp.textContent='已复制'}catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(a.querySelector('blockquote'));selection.removeAllRanges();selection.addRange(range);cp.textContent='已选中，可复制'}})
+ }else if(k===2){
+ el(a,'blockquote',r[2]);field(a,heads[3],r[3]);const paired=el(a,'div');paired.className='compare';field(paired,heads[4],r[4]);field(paired,heads[5],r[5])
+ }else{const paired=el(a,'div');paired.className='compare';field(paired,heads[3],r[3]).classList.add('quote');field(paired,heads[5],r[5]);field(a,heads[4],r[4])}
+ }
+ function draw(){
+ result.replaceChildren();const term=st.search.toLowerCase(),matches=rows.filter(r=>{
+ const title=k?'':works.get(r[6]).title;return (!st.filter||st.filter===get(r))&&(!st.loc||st.loc===r[1])&&(r.join(' ')+title).toLowerCase().includes(term)});
+ el(result,'p',matches.length+' / '+rows.length+' 条记录').className='count';
+ if(!matches.length)el(result,'p',rows.length?'没有符合筛选条件的记录。':'本页无记录。').className='empty';
+ else if(k===1||k===4){
+ if(st.order!==null&&st.sorted)matches.sort((a,b)=>String(a[st.order]).localeCompare(String(b[st.order]),'zh-CN',{numeric:true})*st.dir);
+ const wrap=el(result,'div');wrap.className='tablewrap';wrap.tabIndex=0;wrap.setAttribute('aria-label',names[n]);
+ const table=el(wrap,'table');table.className=k===4?'ratings':'references';const tr=el(el(table,'thead'),'tr');heads.forEach((v,i)=>{const th=el(tr,'th');const active=st.sorted&&st.order===i;th.setAttribute('aria-sort',active?(st.dir===1?'ascending':'descending'):'none');button(th,v+(active?(st.dir===1?' ↑':' ↓'):' ↕'),()=>{st.dir=active?-st.dir:1;st.order=i;st.sorted=true;draw()})});
+ const body=el(table,'tbody');for(const r of matches.slice(0,st.limit)){const tr=el(body,'tr');r.forEach((v,i)=>{const td=el(tr,'td');if(k===1&&i===2)badge(td,v);else td.textContent=v})}
+ }else matches.slice(0,st.limit).forEach(record);
+ if(matches.length>st.limit)button(result,'显示更多',()=>{st.limit+=50;draw()})}
+ function reset(){Object.assign(st,{search:q.value,filter:filter.value,loc:loc?.value||'',limit:50});draw()}
+ q.oninput=reset;filter.onchange=reset;if(loc)loc.onchange=reset;draw();scrollTo(0,restore)
+}
+const symbols=['◫','❝','≡','＋','¶','▦'];
+names.forEach((v,i)=>{const b=button(nav,'',()=>show(i));b.title=v;b.setAttribute('aria-label',v);el(b,'i',symbols[i]).setAttribute('aria-hidden','true');el(b,'span',v).className='label';if(i)el(b,'small',d.tables[i-1].length)});show(0)}
 try{start(JSON.parse($('#data').textContent))}catch(e){page.textContent='报告数据不可读取：'+e.message}
 </script></html>
