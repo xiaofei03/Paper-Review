@@ -10,7 +10,7 @@ Paper Review 是用于学术论文定稿检查的 Codex 技能。给它稿件和
 
 [打开教学示例](examples/论文综合复核报告.html) · [输入数据](examples/report.json) · [本地全文与研究详解要求](references/literature-analysis.md)
 
-运行 `node scripts/generate-report.mjs examples/report.json`。六页共用固定模板，同篇文献共享详解，各处引文独立判断。仅有本地全文且已充分阅读时编写分析；缺件直接标记。Excel 仅在明确请求时生成。
+新任务按[分阶段工作流](references/workflow.md)从原稿建清单，逐轮保存和验收，在最终阶段生成报告。重现教学示例可运行 `node scripts/generate-report.mjs examples/report.json`。六页共用固定模板，同篇文献共享详解，各处引文独立判断。仅有本地全文且已充分阅读时编写分析；缺件直接标记。Excel 仅在明确请求时生成。
 
 ## Excel 兼容模式预览
 
